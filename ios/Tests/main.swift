@@ -36,6 +36,12 @@ check("sans numéro de version refusé", Ota.problem(html: "window.LOCAL" + Stri
 check("interface qui exige un pont plus récent refusée", Ota.problem(html: page(3152, Ota.bridgeLevel + 1), versionJson: "")?.contains("pont plus récent") == true)
 check("marqueur TDBV lu", Ota.mark(ok1, "TDBV") == 3152 && Ota.mark(ok1, "TDBA") == 211 && Ota.mark("rien", "TDBV") == -1)
 
+// --- mot « Claude » (WakeWord.swift) ---
+check("« Claude » suivi d'une question", WakeWord.question(in: "Claude, éteins les lumières") == "éteins les lumières")
+check("variante de dictée et mot avant", WakeWord.question(in: "dis Clode baisse la clim") == "baisse la clim")
+check("« Claude » seul : question vide", WakeWord.question(in: "Claude") == "")
+check("cité plus loin dans la phrase : ignoré", WakeWord.question(in: "hier j'ai parlé avec Claude") == nil)
+
 // --- version.json du dépôt = index.html du dépôt (sinon l'iPad refuserait la mise à jour : empreinte différente) ---
 let argv = CommandLine.arguments
 if argv.count >= 3, let vjText = try? String(contentsOfFile: argv[1], encoding: .utf8), let htmlData = try? Data(contentsOf: URL(fileURLWithPath: argv[2])),

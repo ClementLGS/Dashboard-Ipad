@@ -9,6 +9,7 @@ final class Bridge {
     private let cfgKey = "tdb.cfg.v1"
     private let ble = BleLights()
     private let speech = SpeechListener()
+    private let wake = WakeListener()
     private lazy var session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.waitsForConnectivity = false
@@ -246,13 +247,24 @@ final class Bridge {
         case "reloadUi":
             DispatchQueue.main.async { reloadPage() }
         case "listen":
+            wake.pause()
             speech.start { [weak self] type, text in
                 guard let self = self else { return }
+                if type != "part" { self.wake.resume() }
                 let js = "window.__speech&&window.__speech(\(self.jsString(type)),\(self.jsString(text)))"
                 DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
             }
         case "listenStop":
             speech.cancel()
+            wake.resume()
+        case "wakeStart":
+            wake.start { [weak self] type, text in
+                guard let self = self else { return }
+                let js = "window.__wake&&window.__wake(\(self.jsString(type)),\(self.jsString(text)))"
+                DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+        case "wakeStop":
+            wake.stop()
         case "otaClear":
             Ota.clear()
         default:

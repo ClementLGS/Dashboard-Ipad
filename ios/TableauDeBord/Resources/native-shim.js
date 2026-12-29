@@ -92,6 +92,8 @@
     otaSaveSigned: function (html, vj) { return otaSend(html, vj); },
     listen: function () { post("listen", []); },
     listenStop: function () { post("listenStop", []); },
+    wakeStart: function () { post("wakeStart", []); },
+    wakeStop: function () { post("wakeStop", []); },
     otaClear: function () { post("otaClear", []); },
     reloadUi: function () { post("reloadUi", []); },
     readDropped: function () { return ""; },
