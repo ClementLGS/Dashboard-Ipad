@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:13800 TDBA:211-->
+<!--TDBV:13900 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2344,7 +2344,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("13800", 10) || 0, UI_NAME = "4.98 iPad (beta)".charAt(0) === "_" ? "?" : "4.98 iPad (beta)";
+  var UI_CODE = parseInt("13900", 10) || 0, UI_NAME = "4.99 iPad (beta)".charAt(0) === "_" ? "?" : "4.99 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -4026,7 +4026,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     }
     window.inHide = function () { box.style.display = "none"; };
     window.inWake = function () { setTimeout(show, 300); };
-    _si.call(window, poll, 30000);   /* hors de la liste coupée par la veille */
+    _si.call(window, poll, 10000);   /* hors de la liste coupée par la veille */
     setTimeout(poll, 8000);
   })();
 
@@ -4436,6 +4436,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["15/11/2026", [
+      ["4.99", "Envoi plus rapide (test)", "Les images et messages envoyés arrivent en 10 secondes environ au lieu de 30."],
       ["4.98", "Bouton Claude, images et messages (test)", "Un bouton Claude en haut : tu parles (ou tu dictes au clavier tant que la nouvelle IPA n’est pas installée), il répond et peut régler la clim et les lumières, avec « Annuler ». Clé API à ajouter dans les Réglages. Les images et messages envoyés arrivent tout seuls en 30 secondes environ. Le pop-up Bonjour ne s’ouvre plus tout seul (réglable dans Affichage)."],
       ["4.97", "Mails : texte plus propre", "Le contenu des mails est nettoyé à l’affichage : plus de liens, de balises d’image, de tableaux ni de titres markdown, et moins de lignes vides."],
       ["4.96", "Mails : lire le contenu", "Module Mails : touche un mail pour lire son début (jusqu’à 1 200 caractères, liens abrégés). Il faut mettre à jour le script mails.gs dans Google et publier une nouvelle version du déploiement."],
