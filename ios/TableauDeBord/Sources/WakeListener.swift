@@ -10,7 +10,7 @@ final class WakeListener {
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "fr-FR"))
     private let engine = AVAudioEngine()
     private var send: ((String, String) -> Void)?
-    private var enabled = false, paused = false, running = false
+    private var enabled = false, paused = false, running = false, tapped = false
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var silence: Timer?, limit: Timer?
@@ -26,8 +26,17 @@ final class WakeListener {
         let nc = NotificationCenter.default
         nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.halt() }
         nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.restart() }
-        nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] _ in self?.restart() }
-        nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in self?.restart() }
+        nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            // Début d'interruption (alarme, appel) : on attend la fin pour reprendre le micro.
+            let raw = (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) ?? 0
+            if AVAudioSession.InterruptionType(rawValue: raw) == .ended { self?.restart() }
+        }
+        nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                guard let self = self, self.running, !self.engine.isRunning else { return }
+                self.restart()
+            }
+        }
     }
 
     func start(_ send: @escaping (String, String) -> Void) {
@@ -69,6 +78,7 @@ final class WakeListener {
                 guard let copy = WakeListener.copy(buffer) else { return }
                 DispatchQueue.main.async { self?.hear(copy) }
             }
+            tapped = true
             engine.prepare()
             try engine.start()
             running = true
@@ -82,6 +92,8 @@ final class WakeListener {
         running = false
         preroll = []
         loud = 0
+        guard tapped else { return }   // ne touche pas au micro tant que l'écoute n'a jamais servi
+        tapped = false
         if engine.isRunning { engine.stop() }
         engine.inputNode.removeTap(onBus: 0)
     }

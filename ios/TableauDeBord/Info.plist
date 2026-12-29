@@ -59,6 +59,20 @@
 	<string>Le micro sert au bouton Claude : tu parles, le tableau de bord transcrit ta demande.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Ta voix est transcrite en texte pour le bouton Claude.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Pour afficher ton agenda et y ajouter les événements que tu demandes à Claude.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Pour afficher ton agenda et y ajouter les événements que tu demandes à Claude.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Pour afficher tes rappels et en ajouter quand tu le demandes.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Pour afficher tes rappels et en ajouter quand tu le demandes.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Pour te rappeler les anniversaires de tes contacts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pour afficher tes photos en cadre photo sur l'écran de veille.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pour réveiller l'écran quand tu entres dans la chambre. Aucune image n'est enregistrée ni envoyée.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

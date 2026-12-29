@@ -94,6 +94,7 @@
     listenStop: function () { post("listenStop", []); },
     wakeStart: function () { post("wakeStart", []); },
     wakeStop: function () { post("wakeStop", []); },
+    sys: function (id, name, args) { post("sys", [id, name, String(args || "{}")]); },
     otaClear: function () { post("otaClear", []); },
     reloadUi: function () { post("reloadUi", []); },
     readDropped: function () { return ""; },

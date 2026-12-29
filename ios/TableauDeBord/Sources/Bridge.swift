@@ -10,6 +10,7 @@ final class Bridge {
     private let ble = BleLights()
     private let speech = SpeechListener()
     private let wake = WakeListener()
+    private let sys = SysServices()
     private lazy var session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.waitsForConnectivity = false
@@ -38,6 +39,12 @@ final class Bridge {
             self.pushState()
         }
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.pushState() }
+        sys.onSpeaking = { [weak self] on in if on { self?.wake.pause() } else { self?.wake.resume() } }
+        sys.onEvent = { [weak self] type, text in
+            guard let self = self else { return }
+            let js = "window.__sys&&window.__sys(\(self.jsString(type)),\(self.jsString(text)))"
+            DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
+        }
         prepareDocumentsFolder()
         importSettings()
     }
@@ -265,6 +272,14 @@ final class Bridge {
             }
         case "wakeStop":
             wake.stop()
+        case "sys":
+            guard a.count >= 3 else { return }
+            let id = int(a[0])
+            let args = (str(a[2]).data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) }) as? [String: Any]
+            sys.call(str(a[1]), args ?? [:]) { [weak self] value, err in
+                guard let self = self else { return }
+                self.deliver(id: id, status: err == nil ? 200 : 0, body: self.jsonString(value ?? [String: Any]()), error: err ?? "")
+            }
         case "otaClear":
             Ota.clear()
         default:
