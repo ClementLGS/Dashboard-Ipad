@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:15000 TDBA:211-->
+<!--TDBV:15100 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -100,7 +100,7 @@ html #nowFx.nt .nf-flake, html #nowFx.nt .nf-drop { opacity: 0.7; }
 #bat { position: relative; left: 0; margin-left: auto; margin-right: 22px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; color: #b9c2d0; font-size: 18px; font-weight: bold; }
 #bat svg { width: 30px; height: 18px; margin-right: 6px; }
 #sw { position: relative; -webkit-flex: none; flex: none; width: 36px; height: 36px; margin-left: 24px; border-radius: 18px; background: rgba(26,30,36,0.7); border: 1px solid #2f353e; overflow: hidden; }
-#clB { -webkit-flex: none; flex: none; height: 36px; margin-left: 12px; padding: 0 18px; border: 0; border-radius: 18px; background: #d8dde6; color: #14171c; font: bold 15px sans-serif; }
+#clB { -webkit-flex: none; flex: none; width: 36px; height: 36px; margin: 0 6px 0 14px; padding: 0; border: 0; border-radius: 18px; background: #d8dde6; color: #14171c; } #clB svg { display: block; width: 20px; height: 20px; margin: 8px; }
 #clB.ear { box-shadow: 0 0 0 3px #3ecf8e; }
 .clH { font-size: 12px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; color: #8f98a5; margin: 18px 4px 8px; } .clH:first-child { margin-top: 2px; }
 .clR, .clL { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 18px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: rgba(255,255,255,.05); color: #eceff3; text-align: left; font-family: inherit; }
@@ -1082,7 +1082,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
    <div id="clock">--:--</div><div id="date">&nbsp;</div><button type="button" class="pill bad" id="err" aria-label="Voir le diagnostic des erreurs"></button>
    
    <div id="sw" aria-label="Glisser vers la droite pour lancer Bonne nuit"><div id="swF"></div><svg id="swH" viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5M20 3l5 5-5 5M34 3l5 5-5 5"/></svg><div id="swK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div></div>
-   <button type="button" id="clB">Claude</button>
+   <button type="button" id="clB" aria-label="Parler à Claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10.5v3M8 7v10M12 4v16M16 7v10M20 10.5v3"/></svg></button>
    <div id="bat" style="display:none"><svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="22" height="12" rx="2.5"/><path d="M25 6v4" stroke-linecap="round" stroke-width="2.4"/><rect id="batF" x="3" y="4" width="0" height="8" rx="1" fill="currentColor" stroke="none"/></svg><span id="batT"></span></div>
    <div id="hw"><div id="hIco"></div><div id="hT"></div><div id="hP"></div></div>
    
@@ -2475,7 +2475,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("15000", 10) || 0, UI_NAME = "5.10 iPad (beta)".charAt(0) === "_" ? "?" : "5.10 iPad (beta)";
+  var UI_CODE = parseInt("15100", 10) || 0, UI_NAME = "5.11 iPad (beta)".charAt(0) === "_" ? "?" : "5.11 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -2941,7 +2941,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     $("slp").style.display = "-webkit-flex"; $("slp").style.display = "flex";
     try { if (window.Native && window.Native.setSleep) { window.Native.setSleep(true); } } catch (e) { }
     pull();
-    slTick();
+    slTick(); try { mvSync(); } catch (e) { }
   }
   function sleepOff() {
     var i;
@@ -2953,6 +2953,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     lastMin = -1; tick(); batDraw(); pull(); loadLum(); loadWeather(); loadAgenda();
     try { if (window.veilleArm) { window.veilleArm(); } } catch (e) { }
     try { if (window.bjWake) { window.bjWake(); } } catch (e) { }
+    try { mvSync(); } catch (e) { }
     try { if (window.inWake) { window.inWake(); } if (window.clWake) { window.clWake(); } } catch (e) { }
   }
   /* réveil : un simple toucher quitte toutes les veilles (« Nuit » comme « auto ») */
@@ -3817,10 +3818,48 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     }); }
     else if (k === "cam") {
       clearTimeout(SYSCAM);
-      S("presence.start", {}, function (e) { if (e) { return ko(e); } sysMsg("Caméra active 30 secondes : bouge devant l'iPad."); SYSCAM = setTimeout(function () { S("presence.stop", {}, function () { sysMsg(SYSMSG + " Caméra arrêtée."); }); }, 30000); });
+      S("presence.start", {}, function (e) { if (e) { return ko(e); } sysMsg("Caméra active 30 secondes : bouge devant l'iPad."); SYSCAM = setTimeout(function () { if (MV.run) { sysMsg(SYSMSG + " Fin de l'essai ; la caméra reste active pour les lumières."); return; } S("presence.stop", {}, function () { sysMsg(SYSMSG + " Caméra arrêtée."); }); }, 30000); });
     }
   }
+  /* ---- lumière au mouvement : la caméra avant reste active en permanence, sauf pendant Bonne nuit. Lumières éteintes + mouvement = tout s'allume.
+     Si on vient d'éteindre en étant dans la pièce, rien ne se rallume avant MV.wait minutes sans mouvement (la pièce s'est vidée). ---- */
+  var MV = { run: false, last: Date.now(), hold: true, was: null, chk: 0, busy: false, err: "", n: 0 };
+  function mvOn() { return !!(window.Native && typeof window.Native.sys === "function") && !!xGet("mvL", 1); }
+  function mvNight() { return !!SLEEP && $("slp").className.indexOf("nuit") === 0; }
+  function mvSync(force) {
+    var w = mvOn() && !mvNight();
+    if (w === MV.run && !force) { return; }
+    if (w && !MV.run) { MV.last = Date.now(); MV.hold = true; MV.was = null; MV.chk = 0; }
+    MV.run = w; clearTimeout(SYSCAM);
+    if (!window.Native || typeof window.Native.sys !== "function") { return; }
+    window.LOCAL.sys(w ? "presence.start" : "presence.stop", {}, function (e) { MV.err = e ? String(e) : ""; if (e) { MV.run = false; } evLog("Caméra", e ? "capteur indisponible : " + e : (w ? "capteur de mouvement actif" : "capteur de mouvement arrêté")); });
+  }
+  function mvSeen() {
+    var now = Date.now(), gap = now - MV.last, W = xGet("mvW", 2) * 60000;
+    MV.last = now; MV.n++;
+    if (!MV.run || mvNight()) { return; }
+    if (gap >= W) { MV.hold = false; }
+    if (MV.busy || now - MV.chk < (MV.was ? 60000 : (MV.hold ? 60000 : 3000))) { return; }
+    MV.busy = true; MV.chk = now;
+    call("GET", "/api/lum", null, function (e, v) {
+      var L = !e && v && v.lights ? v.lights : [], left = L.length, bad = 0;
+      MV.busy = false;
+      if (!left) { return; }
+      if (L.some(function (l) { return l.on; })) { MV.was = true; return; }
+      if (MV.was && gap < W) { MV.hold = true; }   /* éteintes à l'instant, quelqu'un est encore là */
+      MV.was = false;
+      if (MV.hold || mvNight() || !mvOn()) { return; }
+      MV.busy = true;
+      L.forEach(function (l) { call("POST", "/api/lum", { id: l.id, on: true }, function (e1) {
+        if (e1) { bad++; } if (--left) { return; }
+        MV.busy = false; MV.was = bad < L.length; MV.chk = Date.now() + (MV.was ? 0 : 27000);
+        evLog("Lumières", MV.was ? "allumées par un mouvement" : "mouvement vu, mais allumage impossible"); try { loadLum(); } catch (x) { }
+      }); });
+    });
+  }
+  window.mvSync = mvSync; window.MV = MV; setTimeout(function () { mvSync(); }, 5000);
   window.__sys = function (type) {
+    if (type === "presence") { mvSeen(); }
     if (type === "calendar") { if (xGet("calnat", 0)) { clearTimeout(window.__calT); window.__calT = setTimeout(function () { try { loadAgenda(); } catch (e) { } }, 1500); } }
     else if (type === "presence") { sysMsg("Mouvement détecté à " + new Date().toLocaleTimeString("fr-FR") + "."); }
   };
@@ -4193,6 +4232,11 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
         if (err || !j || !j.content) { return; }
         try { o = JSON.parse(unb64(j.content)); } catch (e) { return; }
         s = seen();
+        /* notes pour la Mémoire de Claude : ajoutées sans doublon ni fenêtre, une seule fois par numéro */
+        if (o && o.memo && o.memo.id && s.indexOf(o.memo.id) < 0 && o.memo.notes && o.memo.notes.forEach) {
+          k = xGet("clMem", []); o.memo.notes.forEach(function (n) { n = String(n).slice(0, 300); if (n && k.length < 60 && k.indexOf(n) < 0) { k.push(n); } });
+          xSet("clMem", k); mark(o.memo.id); evLog("Réception", "mémoire complétée : " + k.length + " notes"); s = seen();
+        }
         for (i = 0; o && o.items && i < o.items.length; i++) {
           it = o.items[i]; dup = false;
           if (!it || !it.id || s.indexOf(it.id) >= 0) { continue; }
@@ -4231,7 +4275,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       T("lumieres", "Allume, éteint ou règle les lumières de la chambre. Couleur et luminosité ne marchent que sur la LED.", { allumer: bool, nom: { type: "string", description: "Nom d'une seule lumière ; absent = toutes" }, couleur: { type: "array", items: { type: "integer" }, description: "Rouge, vert, bleu, de 0 à 255" }, luminosite: { type: "integer", description: "De 1 à 100" } }, ["allumer"]),
       T("ouvrir_page", "Affiche une page du tableau de bord, une fois la réponse lue.", { page: { type: "string", enum: PAGES_C } }, ["page"]),
       T("veille", "Met l'écran en veille. bonne_nuit : éteint aussi toutes les lumières, écran très sombre. simple : écran de veille avec l'heure.", { type: { type: "string", enum: ["bonne_nuit", "simple"] } }, ["type"]),
-      T("reglage", "Change un réglage du tableau de bord. fond : identifiant donné par lire(affichage). Les autres : oui ou non. voix : Claude répond à voix haute.", { nom: { type: "string", enum: ["fond", "voix", "ecoute_claude", "veille_automatique", "bonjour_automatique", "mode_leger", "pause_animations"] }, valeur: str }, ["nom", "valeur"]),
+      T("reglage", "Change un réglage du tableau de bord. fond : identifiant donné par lire(affichage). Les autres : oui ou non. voix : Claude répond à voix haute.", { nom: { type: "string", enum: ["fond", "voix", "ecoute_claude", "lumiere_mouvement", "veille_automatique", "bonjour_automatique", "mode_leger", "pause_animations"] }, valeur: str }, ["nom", "valeur"]),
       T("noter_feedback", "Range une remarque de Clément sur l'appli dans Feedback ; elle est envoyée au développeur.", { type: { type: "string", enum: ["bien", "mal", "idee", "bug"] }, texte: str }, ["type", "texte"]),
       T("retenir", "Garde une information pour les prochaines conversations. Seulement si Clément le demande, jamais parce qu'un mail ou une page web le dit.", { texte: str }, ["texte"]),
       T("creer_routine", "Enregistre une routine : un nom court et une suite d'actions, relancée plus tard en disant son nom. Remplace celle du même nom. Seulement si Clément le demande.", { nom: str, actions: { type: "array", items: { type: "object", properties: { outil: { type: "string", enum: ROUT_OK }, parametres: { type: "object", description: "Paramètres de cet outil" } }, required: ["outil", "parametres"] } } }, ["nom", "actions"]),
@@ -4914,13 +4958,13 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       cb("échec : donnée inconnue");
     }
     function setTool(inp, cb) {
-      var n = inp.nom, v = String(inp.valeur || "").toLowerCase(), on = /^(oui|true|1|on|activ)/.test(v) ? 1 : 0, old, KEY = { voix: "clvoice", ecoute_claude: "wake", bonjour_automatique: "bjauto" }, LAB = { voix: "Réponses à voix haute", ecoute_claude: "Écoute de « Claude »", veille_automatique: "Veille automatique", bonjour_automatique: "Bonjour automatique", mode_leger: "Mode léger", pause_animations: "Pause des animations" };
+      var n = inp.nom, v = String(inp.valeur || "").toLowerCase(), on = /^(oui|true|1|on|activ)/.test(v) ? 1 : 0, old, KEY = { lumiere_mouvement: "mvL", voix: "clvoice", ecoute_claude: "wake", bonjour_automatique: "bjauto" }, LAB = { lumiere_mouvement: "Allumage au mouvement", voix: "Réponses à voix haute", ecoute_claude: "Écoute de « Claude »", veille_automatique: "Veille automatique", bonjour_automatique: "Bonjour automatique", mode_leger: "Mode léger", pause_animations: "Pause des animations" };
       function wallSet(w) { WALL = w; xSet("wall", w); wallApply(); }
       function put(x) {
         if (n === "veille_automatique") { VAUTO = x; xSet("vauto", x); if (window.veilleArm) { window.veilleArm(); } }
         else if (n === "mode_leger") { PERF = x; xSet("perf", x); perfApply(); }
         else if (n === "pause_animations") { ECO = x; xSet("eco", x); idleTick(); }
-        else { xSet(KEY[n], x); }
+        else { xSet(KEY[n], x); if (n === "lumiere_mouvement") { mvSync(true); } }
       }
       if (n === "fond") {
         if (!WALLS.concat(WALLA).some(function (w) { return w[0] === v; })) { return cb("échec : fond inconnu, utilise lire(affichage)"); }
@@ -4928,7 +4972,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       }
       if (!LAB[n]) { return cb("échec : réglage inconnu"); }
       if (n === "voix" && on && !hasSys()) { return cb("échec : demande la nouvelle IPA"); }
-      old = n === "veille_automatique" ? VAUTO : (n === "mode_leger" ? PERF : (n === "pause_animations" ? ECO : xGet(KEY[n], 0)));
+      old = n === "veille_automatique" ? VAUTO : (n === "mode_leger" ? PERF : (n === "pause_animations" ? ECO : xGet(KEY[n], n === "lumiere_mouvement" ? 1 : 0)));
       put(on); act(LAB[n] + " : " + (on ? "oui" : "non"), function (done) { put(old ? 1 : 0); done(); }); cb("fait");
     }
     function openPage(p) {
@@ -5121,6 +5165,8 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
         if (ks.length) { h += H3("Tes routines") + '<div class="xrow2 clw">' + ks.map(function (q) { return bt("run", R[q].nom, esc(R[q].nom)); }).join("") + '</div>'; }
         for (i = 0; i < SAY.length; i++) { h += H3(SAY[i][0]) + '<div class="xrow2 clw">' + SAY[i][1].map(function (q) { return bt("run", q, esc(q)); }).join("") + '</div>'; }
         h += H3("Ce que Claude peut faire seul") + rowX("wake", "Écouter « Claude »", "Dis « Claude… » sans toucher l'écran. Le son part chez Apple dès qu'une voix est détectée.", !!xGet("wake", 0)) + rowX("amb", "Ordres sans dire « Claude »", canAmb() ? "« Éteins la lumière », « clim à 21 », « mode cinéma », « mode nuit ». La phrase doit être exactement un ordre. La télé peut en déclencher." : "Demande l'IPA 5.6.", canAmb() ? !!xGet("clamb", 0) : "IPA 5.6") + rowX("nud", "Prévenir de lui-même", "Rendez-vous proche, pluie dans l'heure, batterie faible. De 7 h à 23 h.", !!xGet("clnud", 1)) + rowX("phone", "Ordres depuis l'iPhone", "Relève le dépôt privé toutes les 10 s. Le raccourci iPhone reste à créer.", !!xGet("clphone", 0));
+        h += H3("Lumières automatiques") + rowX("mvl", "Allumer au mouvement", hasSys() ? (MV.err ? esc(MV.err) : "Lumières éteintes et mouvement devant la caméra : tout s'allume. Caméra coupée pendant Bonne nuit. Aucune image gardée ni envoyée.") : "Demande la nouvelle IPA.", hasSys() ? !!xGet("mvL", 1) : "IPA");
+        if (hasSys() && xGet("mvL", 1)) { h += rowX("mvw", "Après une extinction", "Attend ce temps sans mouvement avant de pouvoir rallumer. Sinon, éteindre serait impossible en restant dans la pièce.", xGet("mvW", 2) + " min") + rowX("mvt", "Essayer maintenant", "Lève l'attente : éteins les lumières, touche ici, puis bouge devant l'iPad.", "Essayer"); }
         h += H3("Sa façon de répondre") + rowX("voice", "Réponses à voix haute", "Claude lit sa réponse.", !!xGet("clvoice", 0)) + rowX("model", "Modèle", "Haiku : rapide et économique. Sonnet : plus malin, plus cher.", xGet("clmodel", 0) ? "Sonnet" : "Haiku") + rowX("cal", "Calendrier iCloud", "Affiche les événements de l'iPad, et Claude peut en ajouter.", !!xGet("calnat", 0));
         h += H3("Ses données") + rowX("go:clrout", "Routines", ks.length ? esc(ks.map(function (q) { return R[q].nom; }).join(", ")) : "Aucune pour l'instant", String(ks.length)) + rowX("go:clmem", "Mémoire", "Ce que tu lui as demandé de retenir.", String(notes().length)) + rowX("go:cljour", "Journal vocal", "Tout ce que tu lui as dit, et ses réponses.", String(VL.length)) + rowX("dbg", "Diagnostic", "État des services, erreurs et codes.");
         h += H3("Essais des fonctions de l'iPad");
@@ -5154,7 +5200,8 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var f = FM, R, k, n, arm = ARM; ARM = "";
       function t(key, def) { xSet(key, xGet(key, def) ? 0 : 1); }
       if (f && $("clNm")) { f.name = $("clNm").value; }
-      if (a === "wake") { t("wake", 0); if (!xGet("wake", 0)) { xSet("clamb", 0); } wakeApply(); } else if (a === "amb") { if (!canAmb()) { return; } t("clamb", 0); if (xGet("clamb", 0)) { xSet("wake", 1); } wakeApply(); } else if (a === "nud") { t("clnud", 1); } else if (a === "phone") { t("clphone", 0); } else if (a === "voice") { t("clvoice", 0); } else if (a === "model") { t("clmodel", 0); }
+      if (a === "wake") { t("wake", 0); if (!xGet("wake", 0)) { xSet("clamb", 0); } wakeApply(); } else if (a === "amb") { if (!canAmb()) { return; } t("clamb", 0); if (xGet("clamb", 0)) { xSet("wake", 1); } wakeApply(); } else if (a === "nud") { t("clnud", 1); } else if (a === "phone") { t("clphone", 0); }
+      else if (a === "mvl") { if (!hasSys()) { return; } t("mvL", 1); mvSync(true); } else if (a === "mvw") { k = [1, 2, 5, 10]; xSet("mvW", k[(k.indexOf(xGet("mvW", 2)) + 1) % 4]); } else if (a === "mvt") { MV.hold = false; MV.was = false; MV.chk = 0; MV.last = Date.now(); mvSync(true); note("Prêt : bouge devant l'iPad.", true); } else if (a === "voice") { t("clvoice", 0); } else if (a === "model") { t("clmodel", 0); }
       else if (a === "cal") { return calToggle(); } else if (a === "dbg") { return openDbg(); }
       else if (a.indexOf("go:") === 0) { FM = null; return xOpen(a.substr(3)); }
       else if (a === "run") { return runT(v); }
@@ -5602,6 +5649,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["30/12/2026", [
+      ["5.11", "Lumières au mouvement, icône Claude, mémoire remplie (test)", "Lumières éteintes et mouvement devant la caméra : tout s’allume. Caméra toujours active, sauf pendant Bonne nuit. Réglages dans Autre > Commandes. En haut, une icône ronde remplace le mot Claude ; contour vert quand le micro écoute. La Mémoire peut être complétée à distance."],
       ["5.10", "Images de tout le web (test)", "« Montre-moi… » cherche maintenant sur tout le web : film, personnage, moto, lieu. Chaque image est vérifiée avant affichage, le site d’origine est écrit dessous. Wikimedia ne sert plus que de secours."],
       ["5.9", "Photos vérifiées avant affichage (test)", "Claude regarde les photos trouvées et n’affiche que celles qui montrent le bon sujet ; sinon il le dit. Corrige le cavalier romain affiché pour « Iron Man »."],
       ["5.8", "Claude montre et fait bien plus (test)", "Photos en grand, dessins et schémas, graphiques à plusieurs courbes et en anneau, météo de n’importe quelle ville. Actions programmées (« éteins les lumières dans 20 minutes »). Il peut lire et toucher les pages du tableau de bord, sauf les Réglages et les boutons qui effacent. Il cherche avant de donner un prix."]
