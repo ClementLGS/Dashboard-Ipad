@@ -39,7 +39,7 @@ final class Bridge {
             self.pushState()
         }
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.pushState() }
-        sys.onSpeaking = { [weak self] on in if on { self?.wake.pause() } else { self?.wake.resume() } }
+        sys.onSpeaking = { [weak self] on in if on { self?.wake.pause(); self?.speech.yieldToVoice() } else { self?.wake.resume() } }
         sys.onEvent = { [weak self] type, text in
             guard let self = self else { return }
             let js = "window.__sys&&window.__sys(\(self.jsString(type)),\(self.jsString(text)))"
@@ -257,13 +257,12 @@ final class Bridge {
             wake.pause()
             speech.start { [weak self] type, text in
                 guard let self = self else { return }
-                if type != "part" { self.wake.resume() }
+                if type == "err" { self.wake.resume() }   // sinon l'écoute de « Claude » reprend à la fermeture (listenStop)
                 let js = "window.__speech&&window.__speech(\(self.jsString(type)),\(self.jsString(text)))"
                 DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
             }
         case "listenStop":
-            speech.cancel()
-            wake.resume()
+            speech.cancel { [weak self] in self?.wake.resume() }
         case "wakeStart":
             wake.start { [weak self] type, text in
                 guard let self = self else { return }

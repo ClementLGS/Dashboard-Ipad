@@ -191,7 +191,7 @@ final class WakeListener {
         send?("err", message)
     }
 
-    private static func copy(_ b: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
+    static func copy(_ b: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
         guard let c = AVAudioPCMBuffer(pcmFormat: b.format, frameCapacity: b.frameLength),
               let from = b.floatChannelData, let to = c.floatChannelData else { return nil }
         c.frameLength = b.frameLength
@@ -199,7 +199,7 @@ final class WakeListener {
         return c
     }
 
-    private static func rms(_ b: AVAudioPCMBuffer) -> Float {
+    static func rms(_ b: AVAudioPCMBuffer) -> Float {
         guard let d = b.floatChannelData, b.frameLength > 0 else { return 0 }
         var sum: Float = 0
         for i in 0..<Int(b.frameLength) { sum += d[0][i] * d[0][i] }
