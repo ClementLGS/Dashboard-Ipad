@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:14600 TDBA:211-->
+<!--TDBV:14700 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1170,7 +1170,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
    </section>
 
   </div>
-  <div class="ver" id="ver">Version 2.08 (beta) (29/12/2026)</div>
+  <div class="ver" id="ver">Version 2.08 (beta) (30/12/2026)</div>
  </div>
 </div>
 
@@ -2470,7 +2470,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("14600", 10) || 0, UI_NAME = "5.6 iPad (beta)".charAt(0) === "_" ? "?" : "5.6 iPad (beta)";
+  var UI_CODE = parseInt("14700", 10) || 0, UI_NAME = "5.7 iPad (beta)".charAt(0) === "_" ? "?" : "5.7 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -4792,7 +4792,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     /* ordres très simples et routines : faits sur place, sans Internet ni crédit. Toute la phrase doit correspondre, sinon Claude s'en charge. */
     function quick(q) {
       var n = norm(q).replace(/^(ok |dis |s il te plait |claude )+/, "").replace(/( s il te plait| stp| merci| claude)+$/, ""), m, R = xGet("clRout", {}), r = R[n] || R[n.replace(/^(lance|active|mets|demarre) (le |la |l )?(mode |routine )?/, "")] || R[n.replace(/^mode /, "")];
-      if (/^(merci|c est bon|stop|ferme|ferme toi|rien|laisse tomber|au revoir)$/.test(n)) { return { end: 1 }; }
+      if (/^(merci|c est bon|stop|ferme|ferme toi|rien|laisse tomber|au revoir|coupe|coupe toi|(coupe|arrete|termine|ferme|stoppe) (la |le |l )?(transmission|discussion|conversation|micro|ecoute|fenetre)|arrete|tais toi|fin de (la )?(transmission|discussion|conversation))$/.test(n)) { return { end: 1 }; }
       if (r) { return { amb: /^(lance|active|demarre|mets|mode) /.test(n) ? 1 : 0, f: function (cb) { runRout(r, cb); }, t: r.nom + ", c'est fait." }; }
       if ((m = /^(allume|eteins) (la |les |toutes les )?(lumiere|lumieres|led|lego)$/.exec(n))) { r = m[1] === "allume"; return { amb: 1, f: function (cb) { tool("lumieres", { allumer: r, nom: /^le/.test(m[3]) ? m[3] : "" }, cb); }, t: r ? "C'est allumé." : "C'est éteint." }; }
       if ((m = /^(mets |met |regle )?(la )?(clim|consigne) (a |sur )?(\d{2})([, ]5)?( degres?)?$/.exec(n)) && +m[5] >= 18 && +m[5] <= 30) { r = +m[5] + (m[6] ? 0.5 : 0); return { amb: 1, f: function (cb) { tool("regler_clim", { consigne: r }, cb); }, t: "Clim à " + n1(r) + "°." }; }
@@ -5042,18 +5042,15 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     }
     window.clNudge = nudge;
     setInterval(pw("Alertes", nudge), 60000);
-    /* toucher : la barre ferme, ailleurs met le compte à rebours en pause (ou le relance) */
+    /* toucher n'importe où coupe la discussion, sauf « Annuler » et la saisie au clavier */
     UI.onclick = function (ev) {
-      var t = ev.target, a = t.getAttribute && t.getAttribute("data-cl"), in1 = false, e;
-      for (e = t; e && e !== UI; e = e.parentNode) { if (e === BAR) { in1 = true; } }
+      var t = ev.target, a = t.getAttribute && t.getAttribute("data-cl");
       if (a === "send") { return ask($("clT").value); }
       if (t.id === "clT") { return; }
       if (t === UN) {
         return UN.onclick2();
       }
-      if (in1) { return close(); }
-      if (st === "type") { return close(); }
-      if (paused) { paused = 0; quietAt = Date.now(); } else if (st === "listen" && quietAt) { paused = Date.now(); }
+      close();
     };
     UN.onclick2 = function () {
       var list;
@@ -5349,6 +5346,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["29/12/2026", [
+      ["5.7", "Toucher pour couper Claude (test)", "Pendant une discussion, toucher l’écran n’importe où ferme la fenêtre et coupe le micro. « Coupe la transmission », « stop » ou « tais-toi » aussi. Remplace la pause au toucher."],
       ["5.6", "Ordres sans dire « Claude » (test)", "Option dans Autre > Commandes : « éteins la lumière », « clim à 21 » ou « mode cinéma » marchent directement, écran allumé. Désactivée par défaut ; demande l’IPA 5.6."],
       ["5.5", "Commandes, routines, mémoire et journal vocal (test)", "Nouvelle section Claude dans Autre : tout ce qu’il sait faire à toucher, routines à créer et modifier, notes, et journal de ce que tu dis. Ordres simples faits sur place, avis spontanés, ordres depuis l’iPhone (raccourci à créer). Diagnostic enrichi, codes E20 à E27, erreur 400 corrigée."],
       ["5.4", "Claude : plus fluide, une seule barre (test)", "Il ne reste que la barre du haut : l’onde et le texte du bas sont retirés. Silence porté à 10 secondes. Animations refaites pour l’iPad mini 4, et fond animé coupé pendant que Claude est ouvert."],
