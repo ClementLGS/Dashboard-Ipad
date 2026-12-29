@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:14300 TDBA:211-->
+<!--TDBV:14400 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -103,30 +103,39 @@ html #nowFx.nt .nf-flake, html #nowFx.nt .nf-drop { opacity: 0.7; }
 #clB { -webkit-flex: none; flex: none; height: 36px; margin-left: 12px; padding: 0 18px; border: 0; border-radius: 18px; background: #d8dde6; color: #14171c; font: bold 15px sans-serif; }
 #clB.ear { box-shadow: 0 0 0 3px #3ecf8e; }
 #clU { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2500; display: none; color: #eceff3; overflow: hidden; }
-#clU .d { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #06070a; opacity: 0; -webkit-transition: opacity .45s !important; transition: opacity .45s !important; }
-#clU.on .d { opacity: .84; }
-#clU #clBar { position: absolute; overflow: hidden; background: #1a1c21; -webkit-transition: left .5s cubic-bezier(.3,1.25,.5,1), top .5s cubic-bezier(.3,1.25,.5,1), width .5s cubic-bezier(.3,1.25,.5,1), height .5s cubic-bezier(.3,1.25,.5,1), opacity .2s !important; transition: left .5s cubic-bezier(.3,1.25,.5,1), top .5s cubic-bezier(.3,1.25,.5,1), width .5s cubic-bezier(.3,1.25,.5,1), height .5s cubic-bezier(.3,1.25,.5,1), opacity .2s !important; }
-#clU:not(.on) #clBar { opacity: 0; -webkit-transition-delay: 0s, 0s, 0s, 0s, .35s !important; transition-delay: 0s, 0s, 0s, 0s, .35s !important; }
-#clU.nt #clBar { -webkit-transition: none !important; transition: none !important; }
-#clBar .bb, #clBar .tx, #clBar #clUn { opacity: 0; -webkit-transition: opacity .25s !important; transition: opacity .25s !important; }
-#clU.on #clBar .bb, #clU.on #clBar .tx, #clU.on #clBar #clUn { opacity: 1; -webkit-transition-delay: .18s !important; transition-delay: .18s !important; }
+/* derrière la fenêtre : fond animé coupé, animations figées */
+html.clon #bg i, html.clon #bg b, html.clon #bgA, html.clon #nowFx { display: none !important; }
+html.clon #app *, html.clon #app *:before, html.clon #app *:after { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }
+#clU .d { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #06070a; opacity: 0; will-change: opacity; -webkit-transition: opacity .3s !important; transition: opacity .3s !important; }
+#clU.on .d { opacity: .86; }
+#clBar { position: absolute; }
+#clBar .pn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #1a1c21; border-radius: 38px; -webkit-transform-origin: 0 0; transform-origin: 0 0; will-change: transform; }
+#clBar .pn.mv { -webkit-transition: -webkit-transform .4s cubic-bezier(.22,1,.36,1) !important; transition: transform .4s cubic-bezier(.22,1,.36,1) !important; }
+#clBar .bb, #clBar .tx, #clBar #clUn { opacity: 0; -webkit-transition: opacity .12s !important; transition: opacity .12s !important; }
+#clU.on #clBar .bb, #clU.on #clBar .tx, #clU.on #clBar #clUn { opacity: 1; -webkit-transition: opacity .22s .16s !important; transition: opacity .22s .16s !important; }
 #clBar .bb { position: absolute; left: 34px; top: 50%; margin-top: -29px; width: 120px; height: 58px; }
-#clBar .bb i { float: left; width: 3.4px; margin: 0 1.6px; height: 58px; border-radius: 2px; background: #d8dde6; }
-#clBar.talk .bb i { background: #e58a5e; }
+#clBar .bb div { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 58px; -webkit-transform: scaleY(.16); transform: scaleY(.16); -webkit-transition: -webkit-transform .22s ease-out !important; transition: transform .22s ease-out !important; will-change: transform; }
+#clBar .bb i { display: block; width: 3.4px; margin: 0 1.6px; border-radius: 2px; background: #d8dde6; -webkit-animation: clB .5s ease-in-out infinite alternate; animation: clB .5s ease-in-out infinite alternate; }
+#clBar .bb i.off { opacity: .15; }
+#clBar .hear div { -webkit-transform: none; transform: none; } #clBar .talk div { -webkit-transform: scaleY(.62); transform: scaleY(.62); } #clBar .think div { -webkit-transform: scaleY(.34); transform: scaleY(.34); }
+#clBar .talk i { background: #e58a5e; } #clBar .pz i { background: #e6c35c; }
+#clBar .pz:after { content: "en pause"; position: absolute; left: 0; width: 90px; bottom: -4px; text-align: center; font-size: 14px; color: #e6c35c; }
 #clBar .tx { position: absolute; left: 182px; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); line-height: 1.3; }
 #clQ { font-size: 25px; font-weight: 600; } #clQ.sm { font-size: 17px; font-weight: 400; color: #9aa2af; margin-bottom: 6px; max-height: 44px; overflow: hidden; }
-#clA { font-size: 25px; font-weight: 500; white-space: normal; } #clA.lg { font-size: 19px; max-height: 210px; overflow: hidden; }
+#clA { font-size: 25px; font-weight: 500; white-space: normal; } #clA.lg { font-size: 19px; max-height: 210px; overflow: hidden; } #clA .h { visibility: hidden; }
 #clN { font-size: 15px; color: #9aa2af; margin-top: 6px; } #clN:empty { display: none; }
-#clQ span, #clA span { -webkit-animation: clF .28s both; animation: clF .28s both; }
 #clT { width: 100%; height: 70px; font-size: 20px; border-radius: 14px; border: 1px solid #3a3c43; background: #121317; color: #eceff3; padding: 10px; }
 #clQ .ob { border: 0; background: #d8dde6; color: #14171c; border-radius: 22px; padding: 10px 22px; font: bold 16px sans-serif; margin-top: 6px; }
 #clUn { position: absolute; right: 26px; top: 50%; margin-top: -22px; height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #2f333b; color: #eceff3; font: bold 16px sans-serif; }
-#clW { position: absolute; left: 0; bottom: -27px; width: 100%; height: 190px; opacity: 0; }
-#clSt { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 16px; color: #9aa2af; }
-#clC { position: absolute; left: 0; right: 0; top: 207px; height: 0; -webkit-transition: top .5s !important; transition: top .5s !important; }
-#clC .cc { position: absolute; top: 0; height: 330px; -webkit-animation: clIn .8s cubic-bezier(.25,1.25,.45,1) both; animation: clIn .8s cubic-bezier(.25,1.25,.45,1) both; -webkit-transition: left .5s, width .5s !important; transition: left .5s, width .5s !important; }
-#clC .cc.out { -webkit-animation: clOut .45s ease-in both; animation: clOut .45s ease-in both; }
-#clC .ci { height: 330px; background: #262930; border-radius: 26px; padding: 22px 26px; overflow: hidden; -webkit-animation: clFl 4.4s ease-in-out infinite alternate; animation: clFl 4.4s ease-in-out infinite alternate; }
+#clC { position: absolute; left: 0; right: 0; top: 190px; height: 0; }
+#clC .cc { position: absolute; top: 0; height: 330px; will-change: transform, opacity; }
+#clC .cc.pre { opacity: .01; -webkit-transform: translate3d(0,300px,0); transform: translate3d(0,300px,0); }
+#clC .cc.in { -webkit-animation: clIn .55s cubic-bezier(.2,1.12,.36,1) both; animation: clIn .55s cubic-bezier(.2,1.12,.36,1) both; }
+#clC .cc.out { -webkit-animation: clOut .32s ease-in both; animation: clOut .32s ease-in both; }
+#clC .ci { height: 330px; background: #262930; border-radius: 26px; padding: 22px 26px; }
+#clC .ci.mv { -webkit-transition: -webkit-transform .4s cubic-bezier(.22,1,.36,1) !important; transition: transform .4s cubic-bezier(.22,1,.36,1) !important; }
+#clC .wz { position: relative; overflow: hidden; margin: 0 -6px; padding: 0 6px; } #clC .cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #262930; will-change: transform; -webkit-animation: clCv .7s .3s cubic-bezier(.4,0,.3,1) both; animation: clCv .7s .3s cubic-bezier(.4,0,.3,1) both; }
+#clC .still .cv { display: none; }
 #clC .ct { color: #9aa2af; font-size: 19px; margin-bottom: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #clC .cr { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 56px; margin-bottom: 8px; white-space: nowrap; }
 #clC .cr b { width: 84px; font-size: 22px; } #clC .cr i { width: 8px; height: 54px; border-radius: 4px; margin-right: 17px; -webkit-flex: none; flex: none; }
@@ -137,27 +146,20 @@ html #nowFx.nt .nf-flake, html #nowFx.nt .nf-drop { opacity: 0.7; }
 #clC table { width: 100%; border-collapse: collapse; table-layout: fixed; } #clC th { text-align: left; font-size: 20px; padding: 4px 12px 10px 0; } #clC td { font-size: 19px; color: #c9ced8; padding: 8px 12px 8px 0; border-top: 1px solid #363a43; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #clC td:first-child { color: #9aa2af; }
 #clC .li { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 40px; font-size: 21px; } #clC .li i { width: 10px; height: 10px; border-radius: 5px; background: #e58a5e; margin-right: 16px; -webkit-flex: none; flex: none; } #clC .li b { width: 28px; color: #e58a5e; } #clC .li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #clC .es { display: -webkit-flex; display: flex; margin-top: 30px; } #clC .es div { -webkit-flex: 1; flex: 1; padding-right: 18px; font-size: 20px; line-height: 1.3; } #clC .es b { display: block; width: 46px; height: 46px; line-height: 46px; border-radius: 23px; background: #d8dde6; color: #14171c; text-align: center; font-size: 21px; margin-bottom: 16px; }
-#clC .cr, #clC .rv { -webkit-animation: clRv .55s cubic-bezier(.2,.8,.3,1) both; animation: clRv .55s cubic-bezier(.2,.8,.3,1) both; }
-#clC .dr { stroke-dasharray: 1; -webkit-animation: clDr 1.3s .35s ease-out both; animation: clDr 1.3s .35s ease-out both; } #clC .arc { -webkit-animation: clArc 1s .3s ease-out both; animation: clArc 1s .3s ease-out both; }
-#clC .br { -webkit-animation: clBr .6s cubic-bezier(.2,.8,.3,1) both; animation: clBr .6s cubic-bezier(.2,.8,.3,1) both; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; transform-box: fill-box; }
-#clC .still .cr, #clC .still .rv, #clC .still .dr, #clC .still .arc, #clC .still .br { -webkit-animation: none; animation: none; }
-.idle #clU *, .idle #clU { -webkit-animation-play-state: running !important; animation-play-state: running !important; }
-@-webkit-keyframes clF { from { opacity: 0; } to { opacity: 1; } }
-@keyframes clF { from { opacity: 0; } to { opacity: 1; } }
-@-webkit-keyframes clIn { from { opacity: 0; -webkit-transform: translateY(470px) scale(.8); } 60% { opacity: 1; } to { opacity: 1; -webkit-transform: none; } }
-@keyframes clIn { from { opacity: 0; transform: translateY(470px) scale(.8); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
-@-webkit-keyframes clOut { from { opacity: 1; -webkit-transform: none; } to { opacity: 0; -webkit-transform: translateY(470px) scale(.75); } }
-@keyframes clOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(470px) scale(.75); } }
-@-webkit-keyframes clFl { from { -webkit-transform: translateY(-3px); } to { -webkit-transform: translateY(3px); } }
-@keyframes clFl { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
-@-webkit-keyframes clRv { from { opacity: 0; -webkit-transform: translateX(36px); } to { opacity: 1; -webkit-transform: none; } }
-@keyframes clRv { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
-@-webkit-keyframes clDr { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes clDr { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@-webkit-keyframes clArc { from { stroke-dasharray: 0 700; } }
-@keyframes clArc { from { stroke-dasharray: 0 700; } }
-@-webkit-keyframes clBr { from { -webkit-transform: scaleY(0); } to { -webkit-transform: none; } }
-@keyframes clBr { from { transform: scaleY(0); } to { transform: none; } }
+#clC .cr, #clC .rv { -webkit-animation: clRv .32s ease-out both; animation: clRv .32s ease-out both; }
+#clC .pre .cr, #clC .pre .rv, #clC .pre .cv { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }
+#clC .still .cr, #clC .still .rv { -webkit-animation: none; animation: none; }
+.idle #clU i, .idle #clU .cc, .idle #clU .cr, .idle #clU .rv, .idle #clU .cv { -webkit-animation-play-state: running !important; animation-play-state: running !important; }
+@-webkit-keyframes clB { from { -webkit-transform: scaleY(.22); } to { -webkit-transform: scaleY(1); } }
+@keyframes clB { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+@-webkit-keyframes clIn { from { opacity: 0; -webkit-transform: translate3d(0,300px,0); } 55% { opacity: 1; } to { opacity: 1; -webkit-transform: translate3d(0,0,0); } }
+@keyframes clIn { from { opacity: 0; transform: translate3d(0,300px,0); } 55% { opacity: 1; } to { opacity: 1; transform: translate3d(0,0,0); } }
+@-webkit-keyframes clOut { from { opacity: 1; -webkit-transform: translate3d(0,0,0); } to { opacity: 0; -webkit-transform: translate3d(0,260px,0); } }
+@keyframes clOut { from { opacity: 1; transform: translate3d(0,0,0); } to { opacity: 0; transform: translate3d(0,260px,0); } }
+@-webkit-keyframes clRv { from { opacity: 0; -webkit-transform: translate3d(22px,0,0); } to { opacity: 1; -webkit-transform: translate3d(0,0,0); } }
+@keyframes clRv { from { opacity: 0; transform: translate3d(22px,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+@-webkit-keyframes clCv { from { -webkit-transform: translate3d(0,0,0); } to { -webkit-transform: translate3d(101%,0,0); } }
+@keyframes clCv { from { transform: translate3d(0,0,0); } to { transform: translate3d(101%,0,0); } }
 .ov { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2500; background: rgba(5,6,9,.72); display: none; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; color: #eceff3; }
 .ov .cwin { width: 560px; max-height: 700px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #1c1d22; border: 1px solid #3a3c43; border-radius: 28px; padding: 28px 30px; text-align: center; }
 .ov .cwin.wide { width: 940px; padding: 20px; }
@@ -2449,7 +2451,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("14300", 10) || 0, UI_NAME = "5.3 iPad (beta)".charAt(0) === "_" ? "?" : "5.3 iPad (beta)";
+  var UI_CODE = parseInt("14400", 10) || 0, UI_NAME = "5.4 iPad (beta)".charAt(0) === "_" ? "?" : "5.4 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -4214,45 +4216,50 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     ];
     function hasSys() { return !!(window.Native && typeof window.Native.sys === "function"); }
     /* ---- fenêtre de Claude : une barre en haut, et des cartes qui montent de l'onde (5.3) ---- */
-    var UI = document.createElement("div"), BAR, QE, AE, NE, UN, ST, WV, CS, WX, BI = [], RAF = window.requestAnimationFrame || window.webkitRequestAnimationFrame;
-    var isOpen = false, st = "", quietAt = 0, paused = 0, revealEnd = 0, partAt = 0, lisAt = 0, answered = false, cards = [], queue = [], turn = 0, seqO = 0, lastF = 0, waveA = 0;
-    var QUIET = 5000, CW = 432, CWL = 880;
+    /* 5.4 : tout ce qui bouge passe par transform et opacity (puce graphique) ; aucun dessin image par image, fond et animations du tableau de bord figés derrière */
+    var UI = document.createElement("div"), BAR, PN, BB, QE, AE, NE, UN, CS, BI = [];
+    var isOpen = false, st = "", quietAt = 0, paused = 0, revealEnd = 0, partAt = 0, lisAt = 0, answered = false, HASL = false, cards = [], queue = [], turn = 0, seqO = 0, tkT = 0, lit = 18, wT = 0, boxR = null;
+    var QUIET = 10000, CW = 432, CWL = 880, BW = 680;
     (function () {
-      var i, h = '<div class="d"></div><canvas id="clW" width="1024" height="190"></canvas><div id="clC"></div><div id="clBar"><div class="bb">';
-      for (i = 0; i < 18; i++) { h += '<i></i>'; }
-      UI.id = "clU"; UI.innerHTML = h + '</div><div class="tx"><div id="clQ"></div><div id="clA"></div><div id="clN"></div></div><button type="button" id="clUn">Annuler</button></div><div id="clSt"></div>';
+      var i, h = '<div class="d"></div><div id="clC"></div><div id="clBar"><div class="pn"></div><div class="bb"><div>';
+      for (i = 0; i < 18; i++) { h += '<i style="height:' + Math.round(14 + 44 * Math.pow(Math.sin(Math.PI * (i + 0.5) / 18), 0.7)) + 'px;-webkit-animation-duration:' + (380 + (i * 137) % 340) + 'ms;animation-duration:' + (380 + (i * 137) % 340) + 'ms;-webkit-animation-delay:-' + (i * 211) % 700 + 'ms;animation-delay:-' + (i * 211) % 700 + 'ms"></i>'; }
+      UI.id = "clU"; UI.innerHTML = h + '</div></div><div class="tx"><div id="clQ"></div><div id="clA"></div><div id="clN"></div></div><button type="button" id="clUn">Annuler</button></div>';
       document.body.appendChild(UI);
-      BAR = $("clBar"); QE = $("clQ"); AE = $("clA"); NE = $("clN"); UN = $("clUn"); ST = $("clSt"); WV = $("clW"); CS = $("clC"); WX = WV.getContext("2d");
-      BI = BAR.querySelectorAll(".bb i");
+      BAR = $("clBar"); PN = BAR.firstChild; BB = BAR.children[1]; QE = $("clQ"); AE = $("clA"); NE = $("clN"); UN = $("clUn"); CS = $("clC");
+      BI = BB.querySelectorAll("i");
     })();
     function vocal() { return window.Native && typeof window.Native.listen === "function"; }
-    function rect(x, y, w, h) { var s = BAR.style; s.left = x + "px"; s.top = y + "px"; s.width = w + "px"; s.height = h + "px"; s.borderRadius = Math.min(38, h / 2) + "px"; }
-    function home() { var r = $("clB").getBoundingClientRect(); rect(r.left, r.top, r.width, r.height); }
-    /* la barre s'adapte au texte ; les cartes descendent un peu si la réponse est longue */
-    function fit() {
-      var un = UN.style.display !== "none" ? 124 : 0, w = AE.textContent.length > 42 ? 720 : (un ? 660 : 560), tx = QE.parentNode, h;
-      tx.style.width = (w - 182 - 34 - un) + "px";
-      h = Math.min(330, Math.max(96, tx.offsetHeight + 40));
-      rect((window.innerWidth - w) / 2, 26, w, h);
-      CS.style.top = Math.max(207, 26 + h + 22) + "px";
+    function btnR() { var r = $("clB").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }
+    /* place la barre d'un coup, puis fait glisser et grandir son fond depuis l'ancienne forme */
+    function rect(R, from) {
+      var s = BAR.style, o = from || boxR;
+      s.left = R[0] + "px"; s.top = R[1] + "px"; s.width = R[2] + "px"; s.height = R[3] + "px"; boxR = R;
+      if (!o || (o[0] === R[0] && o[1] === R[1] && o[2] === R[2] && o[3] === R[3])) { return; }
+      PN.className = "pn"; PN.style.webkitTransform = PN.style.transform = shape(o, R); PN.offsetWidth;
+      PN.className = "pn mv"; PN.style.webkitTransform = PN.style.transform = "translate3d(0,0,0)";
     }
-    function words(e, text, ms) {   /* garde les mots déjà affichés, les nouveaux apparaissent en fondu */
-      var w = String(text || "").split(/\s+/), i, s, k = e.children;
-      if (w.length === 1 && !w[0]) { e.innerHTML = ""; return 0; }
-      for (i = 0; i < w.length; i++) {
-        if (k[i] && k[i].textContent === w[i] + " ") { continue; }
-        while (k.length > i) { e.removeChild(e.lastChild); }
-        s = document.createElement("span"); s.textContent = w[i] + " ";
-        if (ms) { s.style.webkitAnimationDelay = s.style.animationDelay = i * ms + "ms"; }
-        e.appendChild(s);
-      }
-      while (k.length > w.length) { e.removeChild(e.lastChild); }
-      return w.length * (ms || 0);
+    function shape(o, R) { return "translate3d(" + (o[0] - R[0]) + "px," + (o[1] - R[1]) + "px,0) scale(" + (o[2] / R[2]).toFixed(4) + "," + (o[3] / R[3]).toFixed(4) + ")"; }
+    /* la barre s'adapte au texte ; les cartes sont placées dessous */
+    function fit(from) {
+      var tx = QE.parentNode, w = (BW - 182 - 34 - (UN.style.display !== "none" ? 124 : 0)) + "px", h;
+      if (tx.style.width !== w) { tx.style.width = w; }
+      h = Math.min(330, Math.max(96, tx.offsetHeight + 40));
+      rect([(window.innerWidth - BW) / 2, 26, BW, h], from);
+      CS.style.top = Math.max(190, 26 + h + 26) + "px";
+    }
+    /* sans délai : met le texte à jour. Avec délai : la place est réservée, puis les mots se montrent un à un */
+    function words(e, text, ms) {
+      var w = String(text || "").replace(/^\s+|\s+$/g, "").split(/\s+/), k = 0, L;
+      clearInterval(wT);
+      if (!ms) { e.textContent = w.join(" "); return 0; }
+      e.innerHTML = w.map(function (x) { return '<span class="h">' + esc(x) + ' </span>'; }).join(""); L = e.children;
+      wT = setInterval(function () { if (k >= L.length) { clearInterval(wT); return; } L[k++].className = ""; }, ms);
+      return w.length * ms;
     }
     function open() {
       if (isOpen) { return; }
-      isOpen = true; seqO++; clear(true); UI.className = "nt"; UI.style.display = "block"; home(); UI.offsetWidth;
-      UI.className = "on"; fit(); lastF = 0; RAF.call(window, frame);
+      isOpen = true; seqO++; clear(true); document.documentElement.className += " clon"; UI.className = ""; UI.style.display = "block"; mood(""); light(18);
+      boxR = null; fit(btnR()); UI.offsetWidth; UI.className = "on"; clearInterval(tkT); tkT = setInterval(tick2, 200);
     }
     function close(now) {
       var me;
@@ -4260,11 +4267,12 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       if (!isOpen) { return; }
       isOpen = false; me = ++seqO;
       if (vocal()) { try { window.Native.listenStop(); } catch (e) { } }
-      cards.forEach(function (c, i) { setTimeout(function () { drop(c); }, now ? 0 : i * 130); });
-      cards = []; queue = [];
-      setTimeout(function () { if (me === seqO) { UI.className = ""; home(); } }, now ? 0 : 420);
-      setTimeout(function () { if (me === seqO) { UI.style.display = "none"; clear(true); } }, now ? 0 : 960);
-      if (now) { UI.style.display = "none"; }
+      clearInterval(tkT); clearInterval(wT);
+      cards.forEach(function (c, i) { setTimeout(function () { drop(c); }, now ? 0 : i * 90); });
+      cards = []; queue = []; UI.className = "";
+      PN.className = "pn mv"; if (boxR) { PN.style.webkitTransform = PN.style.transform = shape(btnR(), boxR); }
+      function gone() { if (me !== seqO) { return; } UI.style.display = "none"; clear(true); document.documentElement.className = document.documentElement.className.replace(/\s*\bclon\b/g, ""); }
+      if (now) { gone(); } else { setTimeout(gone, 520); }
       if (window.clWake) { window.clWake(); }
     }
     window.clClose = function () { close(true); };
@@ -4293,7 +4301,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     function part(text) {
       if (!text) { return; }
       if (answered) { answered = false; clear(); }
-      heard = text; partAt = Date.now(); quietAt = 0; paused = 0; words(QE, text); fit(); alive();
+      heard = text; partAt = Date.now(); if (quietAt) { light(18); } quietAt = 0; mood("hear"); paused = 0; words(QE, text); fit(); alive();
     }
     function alive() { try { if (window.veilleArm) { window.veilleArm(); } } catch (e) { } }
     window.__wake = function (type, text) {
@@ -4311,66 +4319,47 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     window.__speech = function (type, text) {
       var me = run;
       if (!isOpen || st !== "listen") { return; }
+      if (type === "lvl") { level(parseFloat(text)); return; }   /* volume réel de la voix (IPA 5.4 et suivantes) */
       if (type === "part") { part(text); }
       else if (type === "final") {
+        level(null);
         if (text || heard) { return ask(text || heard); }
         /* rien entendu : on relance l'écoute, c'est le compte à rebours qui ferme */
         setTimeout(function () { if (isOpen && me === run && st === "listen") { mic(); } }, Date.now() - lisAt < 1500 ? 1000 : 60);
       }
       else { note("Micro indisponible. " + text); }
     };
-    /* ---- animation : 30 images par seconde au plus, seulement quand la fenêtre est ouverte ---- */
-    function frame(ts) {
-      var now = Date.now(), t = now / 1000, i, A = 0.1, left = 1, talk = speaking || now < revealEnd, th = st === "think", v, on;
-      if (UI.style.display === "none") { return; }
-      RAF.call(window, frame);
-      if (ts - lastF < 30) { return; }
-      lastF = ts;
+    /* humeur des barres : "" calme, hear tu parles, talk Claude parle, think il réfléchit, pz en pause */
+    function mood(m) { m = "bb" + (m ? " " + m : ""); if (BB.className !== m) { BB.className = m; } }
+    function light(n) { var i; for (i = 0; i < 18; i++) { if ((i < n) !== (i < lit)) { BI[i].className = i < n ? "" : "off"; } } lit = n; }
+    function level(v) { var d = BB.firstChild; HASL = v !== null; v = v === null ? "" : "scaleY(" + (0.12 + 0.88 * Math.max(0, Math.min(1, v || 0))).toFixed(2) + ")"; d.style.webkitTransform = d.style.transform = v; }
+    /* 5 fois par seconde : humeur, et barres qui s'éteignent une à une pendant le silence */
+    function tick2() {
+      var now = Date.now(), left = 1;
       if (paused && now - paused > 120000) { paused = 0; quietAt = now; }
-      if (quietAt && !paused && (st === "listen" || st === "msg")) { left = Math.max(0, Math.min(1, 1 - (now - quietAt) / QUIET)); if (left <= 0) { return close(); } }
-      if (talk) { A = 0.6; } else if (st === "listen") { A = 0.12 + 0.88 * Math.max(0, 1 - (now - partAt) / 900); }
-      A *= 0.72 + 0.28 * Math.sin(t * 9) * Math.sin(t * 5.3);
-      if (isOpen) {
-        for (i = 0; i < 18; i++) {
-          v = th ? 0.12 + 0.5 * Math.pow(Math.max(0, Math.cos((i / 18 - t * 0.9) * 6.283)), 6) : (Math.abs(Math.sin(i * 0.55 + t * 4.2)) * 0.55 + Math.abs(Math.sin(i * 0.23 - t * 3.1)) * 0.45) * Math.pow(Math.sin(Math.PI * (i + 0.5) / 18), 0.6) * A;
-          on = i / 18 <= left; BI[i].style.webkitTransform = BI[i].style.transform = "scaleY(" + Math.max(0.07, Math.min(1, v)).toFixed(3) + ")"; BI[i].style.opacity = on ? (0.5 + 0.5 * Math.min(1, v)).toFixed(2) : "0.14";
-        }
-        BAR.className = talk ? "talk" : "";
-        v = paused ? "En pause, touche pour reprendre" : (!cards.length ? "" : (th ? "Je réfléchis" : (talk ? "" : (left < 1 ? "Silence : je ferme dans " + Math.ceil(left * QUIET / 1000) : (st === "listen" ? "Je t'écoute" : "")))));
-        if (ST.textContent !== v) { ST.textContent = v; }
-      }
-      waveA += ((cards.length ? 1 : 0) - waveA) * 0.16; WV.style.opacity = waveA.toFixed(3);
-      if (waveA > 0.02) { wave(t, A * (0.25 + 0.75 * left) + 0.02); }
-    }
-    var WC = [["#6fb3d9", 1.6, 2.2, 0.9, 0.42], ["#e58a5e", 2.1, -1.8, 0.75, 0.4], ["#d8dde6", 1.25, 1.4, 1, 0.55]];
-    function wave(t, A) {
-      var c, k, x, u, e, a, H = 78, y = 95;
-      WX.clearRect(0, 0, 1024, 190);
-      for (k = 0; k < 3; k++) {
-        c = WC[k]; a = [];
-        for (x = 0; x <= 1024; x += 16) { u = x / 1024; e = Math.pow(Math.sin(Math.PI * u), 1.3); a.push(e * A * c[3] * H * Math.abs(Math.sin(c[1] * 6.283 * u + t * c[2]))); }
-        WX.globalAlpha = c[4]; WX.fillStyle = c[0]; WX.beginPath();
-        for (x = 0; x < a.length; x++) { WX.lineTo(x * 16, y - 1.5 - a[x]); }
-        for (x = a.length - 1; x >= 0; x--) { WX.lineTo(x * 16, y + 1.5 + a[x] * 0.8); }
-        WX.fill();
-      }
-      WX.globalAlpha = 1;
+      if (quietAt && !paused && (st === "listen" || st === "msg")) { left = Math.max(0, Math.min(1, 1 - (now - quietAt) / (st === "msg" ? 5000 : QUIET))); if (left <= 0) { return close(); } }
+      light(Math.ceil(left * 18));
+      if (HASL && st !== "listen") { level(null); }
+      mood(paused ? "pz" : (speaking || now < revealEnd ? "talk" : (st === "think" ? "think" : (st === "listen" && now - partAt < 700 ? "hear" : ""))));
     }
     /* ---- cartes ---- */
-    function drop(c) { c.el.className = "cc out"; setTimeout(function () { if (c.el.parentNode) { c.el.parentNode.removeChild(c.el); } }, 480); }
+    function drop(c) { c.gone = 1; c.el.className = "cc out"; setTimeout(function () { if (c.el.parentNode) { c.el.parentNode.removeChild(c.el); } }, 380); }
     function place(c, i) {
-      var one = cards.length === 1, w = one && c.wide ? CWL : CW, x = one ? (window.innerWidth - w) / 2 : 72 + i * 448;
-      c.el.style.left = x + "px"; c.el.style.width = w + "px";
-      if (c.w !== w) { c.el.firstChild.innerHTML = c.html(w - 52); if (c.w) { c.el.firstChild.className = "ci still"; } c.w = w; }
+      var one = cards.length === 1, w = one && c.wide ? CWL : CW, x = one ? (window.innerWidth - w) / 2 : 72 + i * 448, b = c.el.firstChild, d = c.x === undefined ? 0 : c.x - x;
+      c.el.style.left = x + "px"; c.el.style.width = w + "px"; c.x = x;
+      if (c.w !== w) { b.innerHTML = c.html(w - 52); b.className = c.w ? "ci still" : "ci"; c.w = w; }
+      if (d) { b.style.webkitTransform = b.style.transform = "translate3d(" + d + "px,0,0)"; b.offsetWidth; b.className = "ci still mv"; b.style.webkitTransform = b.style.transform = "translate3d(0,0,0)"; }
     }
     function show(c) {
-      var i, k = -1;
+      var i, k = -1, raf = window.requestAnimationFrame;
       for (i = 0; i < cards.length; i++) { if (cards[i].key === c.key) { k = i; } }
-      if (k >= 0) { cards[k].html = c.html; cards[k].turn = turn; cards[k].w = 0; cards[k].el.firstChild.className = "ci"; }
+      if (k >= 0) { cards[k].html = c.html; cards[k].turn = turn; cards[k].w = 0; }
       else {
-        c.turn = turn; c.w = 0; c.el = document.createElement("div"); c.el.className = "cc"; c.el.innerHTML = '<div class="ci"></div>';
+        c.turn = turn; c.w = 0; c.el = document.createElement("div"); c.el.className = "cc pre"; c.el.innerHTML = '<div class="ci"></div>';
         if (cards.length >= 2) { k = cards[0].turn < cards[1].turn ? 0 : 1; drop(cards[k]); cards[k] = c; } else { cards.push(c); }
         CS.appendChild(c.el);
+        /* la carte est dessinée une première fois, invisible, avant de monter : pas d'à-coup au départ */
+        raf(function () { raf(function () { if (!c.gone) { c.el.className = "cc in"; } }); });
       }
       cards.forEach(place);
     }
@@ -4378,9 +4367,10 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var q = queue, me = seqO;
       queue = [];
       if (!q.length) { cards = cards.filter(function (c) { if (c.turn >= turn - 1) { return true; } drop(c); return false; }); cards.forEach(place); return; }
-      q.slice(0, 2).forEach(function (c, i) { setTimeout(function () { if (isOpen && me === seqO) { show(c); } }, 120 + i * 480); });
+      q.slice(0, 2).forEach(function (c, i) { setTimeout(function () { if (isOpen && me === seqO) { show(c); } }, 60 + i * 260); });
     }
-    function rv(i) { return ' style="-webkit-animation-delay:' + (250 + i * 130) + 'ms;animation-delay:' + (250 + i * 130) + 'ms"'; }
+    function rv(i) { return ' style="-webkit-animation-delay:' + (260 + i * 90) + 'ms;animation-delay:' + (260 + i * 90) + 'ms"'; }
+    function wipe(svg) { return '<div class="wz">' + svg + '<div class="cv"></div></div>'; }   /* un cache glisse et découvre le graphique */
     function head(t) { return '<div class="ct">' + esc(t) + '</div>'; }
     function n1(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
     function curve(P) {
@@ -4388,7 +4378,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       for (i = 1; i < P.length; i++) { a = P[i - 2] || P[i - 1]; b = P[i - 1]; c = P[i]; e = P[i + 1] || c; d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
       return d;
     }
-    function lineSvg(P, col) { return '<path class="dr" d="' + curve(P) + '" pathLength="1" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"/>'; }
+    function lineSvg(P, col) { return '<path d="' + curve(P) + '" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"/>'; }
     function tx(x, y, s, o) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" ' + (o || 'class="lb"') + '>' + esc(s) + '</text>'; }
     function row(a, b, c, col, i) { return '<div class="cr"' + rv(i) + '><b>' + esc(a) + '</b><i style="background:' + col + '"></i><span>' + esc(b) + (c ? '<small>' + esc(c) + '</small>' : '') + '</span></div>'; }
     function durT(ms) { var m = Math.round(ms / 60000); return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + pad(m % 60) : ""); }
@@ -4397,7 +4387,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var on = !!z.on, col = !on ? "#6d7480" : (z.mode === 2 ? "#6fb3d9" : (z.mode === 3 ? "#e58a5e" : "#d8dde6")), sp = Number(z.setpoint), f = Math.max(0.02, Math.min(0.75, (sp - 18) / 12 * 0.75 + 0.02));
       return { key: "clim" + piece, wide: false, html: function (w) {
         var r = 98, L = 2 * Math.PI * r, x = w / 2;
-        return head("Clim" + (piece === "Clément" ? "" : " · " + piece)) + '<svg width="' + w + '" height="240"><g transform="rotate(135 ' + x + ' 118)" fill="none" stroke-width="18" stroke-linecap="round"><circle cx="' + x + '" cy="118" r="' + r + '" stroke="#3a3f48" stroke-dasharray="' + L * 0.75 + ' ' + L + '"/><circle class="arc" cx="' + x + '" cy="118" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + L * f + ' ' + L + '"/></g>'
+        return head("Clim" + (piece === "Clément" ? "" : " · " + piece)) + '<svg width="' + w + '" height="240"><g transform="rotate(135 ' + x + ' 118)" fill="none" stroke-width="18" stroke-linecap="round"><circle cx="' + x + '" cy="118" r="' + r + '" stroke="#3a3f48" stroke-dasharray="' + L * 0.75 + ' ' + L + '"/><circle cx="' + x + '" cy="118" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + L * f + ' ' + L + '"/></g>'
           + tx(x, 134, n1(sp) + "°", 'class="bg" text-anchor="middle"') + tx(x, 168, on ? "pièce " + n1(Number(z.roomTemp)) + "°" : "éteinte", 'class="lb" text-anchor="middle"') + '</svg>';
       } };
     }
@@ -4411,7 +4401,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
         for (i = 0; i < n; i++) {
           if (bars) {
             bw = Math.min(90, w / n * 0.62); y = Y(Math.max(0, val[i]));
-            P.push([(i + 0.5) * w / n]); o += '<rect class="br"' + rv(i * 0.6) + ' x="' + (P[i][0] - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(3, Math.abs(Y(val[i]) - Y(0))).toFixed(1) + '" rx="8" fill="' + (i === imax ? "#e58a5e" : "#d8dde6") + '"/>';
+            P.push([(i + 0.5) * w / n]); o += '<rect x="' + (P[i][0] - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(3, Math.abs(Y(val[i]) - Y(0))).toFixed(1) + '" rx="8" fill="' + (i === imax ? "#e58a5e" : "#d8dde6") + '"/>';
             if (n <= 8) { o += tx(P[i][0], y - 9, n1(val[i]) + unit, 'class="vl" text-anchor="middle"'); }
           } else { P.push([n === 1 ? w / 2 : 8 + i * (w - 16) / (n - 1), Y(val[i])]); }
           if (i % skip === 0 && lab[i] !== lab[i - skip]) { o += tx(P[i][0], 230, lab[i] === undefined ? "" : lab[i], 'class="lb" text-anchor="' + (!bars && i === 0 ? "start" : (!bars && i === n - 1 ? "end" : "middle")) + '"'); }
@@ -4420,7 +4410,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
           o += lineSvg(P, "#e58a5e") + tx(Math.max(30, Math.min(w - 30, P[imax][0])), P[imax][1] - 13, n1(val[imax]) + unit, 'class="vl" text-anchor="middle"');
           if (imin !== imax) { o += tx(Math.max(30, Math.min(w - 30, P[imin][0])), P[imin][1] - 13, n1(val[imin]) + unit, 'class="vl" text-anchor="middle"'); }
         }
-        return head(titre) + o + '</svg>';
+        return head(titre) + wipe(o + '</svg>');
       } };
     }
     function meteoCard(k, d) {
@@ -4435,11 +4425,11 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
           if (!(hs[i].pp >= 50)) { continue; }
           j = i; while (j + 1 < n && hs[j + 1].pp >= 50) { j++; }
           a = Math.max(0, X(i - 0.5)); b = Math.min(w, X(j + 0.5));
-          o += '<g class="rv"' + rv(6) + '><rect x="' + a.toFixed(1) + '" y="22" width="' + (b - a).toFixed(1) + '" height="178" rx="12" fill="#6fb3d9" opacity=".22"/>' + (b - a > 48 ? tx((a + b) / 2, 192, "pluie", 'class="pl" text-anchor="middle"') : "") + '</g>'; i = j;
+          o += '<g><rect x="' + a.toFixed(1) + '" y="22" width="' + (b - a).toFixed(1) + '" height="178" rx="12" fill="#6fb3d9" opacity=".22"/>' + (b - a > 48 ? tx((a + b) / 2, 192, "pluie", 'class="pl" text-anchor="middle"') : "") + '</g>'; i = j;
         }
         o += lineSvg(P, "#e58a5e") + tx(Math.max(20, Math.min(w - 20, P[im][0])), P[im][1] - 14, Math.round(hi) + "°", 'class="vl" text-anchor="middle"');
         for (i = 0; i < 3; i++) { j = Math.round(i * (n - 1) / 2); o += tx(X(j), 230, hs[j].h + " h", 'class="lb" text-anchor="' + ["start", "middle", "end"][i] + '"'); }
-        return head("Météo · " + dayT(k).toLowerCase()) + o + '</svg>';
+        return head("Météo · " + dayT(k).toLowerCase()) + wipe(o + '</svg>');
       } };
     }
     /* outil « afficher » : cb("fait…") une fois la carte prête ; elle monte de l'onde avec la réponse */
@@ -4734,7 +4724,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var me = run, ms, info = acts.map(function (a) { return "✓ " + a.t; }), voice = xGet("clvoice", 0) && hasSys();
       if (!isOpen) { return; }
       if (links.length) { info.push("Sources : " + links.join(", ")); }
-      QE.className = "sm"; words(QE, q); AE.innerHTML = ""; AE.className = text.length > 150 ? "lg" : ""; ms = words(AE, text, 80); NE.textContent = info.join(" · ");
+      QE.className = "sm"; AE.innerHTML = ""; AE.className = text.length > 150 ? "lg" : ""; words(QE, q); ms = words(AE, text, 70); NE.textContent = info.join(" · ");
       UN.style.display = undo.length ? "block" : "none"; UN.textContent = "Annuler"; UN.disabled = false;
       fit(); alive(); flush(); answered = true; revealEnd = Date.now() + ms;
       if (later) { st = "answer"; if (voice) { talk(); } else { setTimeout(function () { runLater(me); }, ms); } return; }
@@ -4748,9 +4738,8 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var me = ++run, msgs, sys, turns = 0;
       q = String(q || "").replace(/^\s+|\s+$/g, "");
       if (!q) { return; }
-      if (vocal()) { try { window.Native.listenStop(); } catch (e0) { } }
       if (answered) { clear(); }
-      st = "think"; quietAt = 0; paused = 0; answered = false; revealEnd = 0; turn++; undo = []; acts = []; links = []; later = null; queue = [];
+      st = "think"; light(18); quietAt = 0; paused = 0; answered = false; revealEnd = 0; turn++; undo = []; acts = []; links = []; later = null; queue = [];
       if (QE.querySelector("textarea")) { QE.innerHTML = ""; } words(QE, q); fit(); alive();
       function fail(m) { if (me === run) { later = null; answer(q, m); } }
       /* pas de recherche web une fois des données privées lues (et inversement) : un mail piégé ne peut rien faire sortir */
@@ -5088,6 +5077,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["29/12/2026", [
+      ["5.4", "Claude : plus fluide, une seule barre (test)", "Il ne reste que la barre du haut : l’onde et le texte du bas sont retirés. Silence porté à 10 secondes. Animations refaites pour l’iPad mini 4, et fond animé coupé pendant que Claude est ouvert."],
       ["5.3", "Nouvel écran de Claude (test)", "Le bouton Claude s’étire en petite barre : tes mots, puis la réponse. Quand un visuel aide, des cartes (agenda, météo, clim, graphique, comparatif, liste, étapes) montent d’une onde. Le micro reste ouvert après la réponse ; tout se referme après 5 secondes de silence. Toucher l’écran met en pause, toucher la barre ferme."],
       ["5.2", "Claude voit tout et fait plus (test)", "Claude lit toutes les données de l’appli (zones, météo 7 jours, mails, rappels, batterie, diagnostic…), sauf les clés. Il règle la clim de chaque pièce, la couleur de la LED, les rappels, minuteurs, réglages, pages et la veille, cherche sur le web, retient ce que tu lui demandes et suit la conversation avec « Continuer ». Voix haute et choix du modèle dans Affichage."],
       ["5.1", "Agenda iCloud et fonctions de l’iPad (test)", "Dis à Claude « ajoute coiffeur demain à 15 h » : l’événement va dans ton calendrier iCloud, avec « Annuler ». L’agenda peut afficher le calendrier de l’iPad. Nouvelle IPA avec rappels, notifications, voix, anniversaires, photos et caméra, à essayer dans Affichage."],
