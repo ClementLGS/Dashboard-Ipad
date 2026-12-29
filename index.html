@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:13700 TDBA:211-->
+<!--TDBV:13800 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -100,6 +100,18 @@ html #nowFx.nt .nf-flake, html #nowFx.nt .nf-drop { opacity: 0.7; }
 #bat { position: relative; left: 0; margin-left: auto; margin-right: 22px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; color: #b9c2d0; font-size: 18px; font-weight: bold; }
 #bat svg { width: 30px; height: 18px; margin-right: 6px; }
 #sw { position: relative; -webkit-flex: none; flex: none; width: 36px; height: 36px; margin-left: 24px; border-radius: 18px; background: rgba(26,30,36,0.7); border: 1px solid #2f353e; overflow: hidden; }
+#clB { -webkit-flex: none; flex: none; height: 36px; margin-left: 12px; padding: 0 18px; border: 0; border-radius: 18px; background: #d8dde6; color: #14171c; font: bold 15px sans-serif; }
+.ov { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 2500; background: rgba(5,6,9,.72); display: none; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; color: #eceff3; }
+.ov .cwin { width: 560px; max-height: 700px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #1c1d22; border: 1px solid #3a3c43; border-radius: 28px; padding: 28px 30px; text-align: center; }
+.ov .cwin.wide { width: 940px; padding: 20px; }
+.ov .mic { width: 100px; height: 100px; border-radius: 50px; margin: 24px auto 34px; background: #d8dde6; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; box-shadow: 0 0 0 14px rgba(217,221,230,.16); }
+.ov .mut { color: #8d939f; font-size: 17px; margin-bottom: 12px; }
+.ov .say { font-size: 24px; line-height: 1.4; margin-bottom: 16px; min-height: 34px; white-space: pre-wrap; }
+.ov .ob { display: inline-block; margin: 8px 6px 0; border: 1px solid #3a3c43; background: #2a2b30; color: #eceff3; border-radius: 30px; padding: 12px 30px; font: bold 17px sans-serif; }
+.ov .act { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; text-align: left; background: #25262c; border-radius: 16px; padding: 8px 14px; margin-bottom: 8px; font-size: 18px; }
+.ov .act .ob { margin: 0; padding: 9px 18px; }
+.ov textarea { width: 100%; height: 90px; font-size: 20px; border-radius: 14px; border: 1px solid #3a3c43; background: #121317; color: #eceff3; padding: 12px; }
+.ov img { display: block; max-width: 100%; max-height: 540px; margin: 0 auto 10px; border-radius: 14px; }
 #swF { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: -webkit-linear-gradient(left, #1b2147, #4a4aa8); background: linear-gradient(90deg, #1b2147, #4a4aa8); }
 #swH { position: absolute; right: 18px; top: 10px; width: 48px; height: 16px; color: rgba(143,152,165,1); }
 #swK { position: absolute; left: 1px; top: 1px; width: 32px; height: 32px; border-radius: 16px; background: #d8dde6; color: #14171c; }
@@ -998,6 +1010,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
    <div id="clock">--:--</div><div id="date">&nbsp;</div><button type="button" class="pill bad" id="err" aria-label="Voir le diagnostic des erreurs"></button>
    
    <div id="sw" aria-label="Glisser vers la droite pour lancer Bonne nuit"><div id="swF"></div><svg id="swH" viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5M20 3l5 5-5 5M34 3l5 5-5 5"/></svg><div id="swK"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div></div>
+   <button type="button" id="clB">Claude</button>
    <div id="bat" style="display:none"><svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="22" height="12" rx="2.5"/><path d="M25 6v4" stroke-linecap="round" stroke-width="2.4"/><rect id="batF" x="3" y="4" width="0" height="8" rx="1" fill="currentColor" stroke="none"/></svg><span id="batT"></span></div>
    <div id="hw"><div id="hIco"></div><div id="hT"></div><div id="hP"></div></div>
    
@@ -1131,7 +1144,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
 
   /* ---------- réglages ---------- */
   var DEF = { airzone: "", system: "1", zone: "1", lat: "44.9", lon: "-0.72", ical: "",
-              mailurl: "", lum: "", lum2: "", tyregion: "eu", tyid: "", tysecret: "", tydevice: "", tycode: "switch_1", tyname: "Lego", wxurl: "", diagrepo: "ClementLGS/diag-mini-tab-4", diagtok: "", updurl: "https://raw.githubusercontent.com/ClementLGS/dash-mini-4/main" };
+              mailurl: "", lum: "", lum2: "", tyregion: "eu", tyid: "", tysecret: "", tydevice: "", tycode: "switch_1", tyname: "Lego", clekey: "", wxurl: "", diagrepo: "ClementLGS/diag-mini-tab-4", diagtok: "", updurl: "https://raw.githubusercontent.com/ClementLGS/dash-mini-4/main" };
   /*TESTCFG*/
   function cfg() {
     var o = {}, k, s = {};
@@ -2330,8 +2343,8 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- réglages (appli autonome) ---------------- */
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
-    ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""]];
-  var UI_CODE = parseInt("13700", 10) || 0, UI_NAME = "4.97 iPad (beta)".charAt(0) === "_" ? "?" : "4.97 iPad (beta)";
+    ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
+  var UI_CODE = parseInt("13800", 10) || 0, UI_NAME = "4.98 iPad (beta)".charAt(0) === "_" ? "?" : "4.98 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -2787,7 +2800,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   function sleepOn(kind) {
     if (CZ) { zoneExitAll(); }
     var i;
-    SLEEP = 1; ecoSleep(true); $("bg").style.display = "none";
+    SLEEP = 1; try { if (window.clClose) { window.clClose(); } if (window.inHide) { window.inHide(); } } catch (e) { } ecoSleep(true); $("bg").style.display = "none";
     for (i = 0; i < IVS.length; i++) { _ci.call(window, IVS[i].id); }
     $("app").style.display = "none"; $("bg").style.display = "none";
     $("slp").className = kind === "auto" ? (SLV > 0 ? "auto sv sv" + SLV : "auto") : "nuit sv sv" + SLV;   /* « auto » : écran d'attente complet, +20 % de lumière, réveil au simple toucher ; « nuit » : heure tamisée seule, réveil au simple toucher aussi */
@@ -2808,6 +2821,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     lastMin = -1; tick(); batDraw(); pull(); loadLum(); loadWeather(); loadAgenda();
     try { if (window.veilleArm) { window.veilleArm(); } } catch (e) { }
     try { if (window.bjWake) { window.bjWake(); } } catch (e) { }
+    try { if (window.inWake) { window.inWake(); } } catch (e) { }
   }
   /* réveil : un simple toucher quitte toutes les veilles (« Nuit » comme « auto ») */
   (function () {
@@ -3011,6 +3025,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     function bjRefresh() { if (pop.style.display !== "none" && pop.firstChild && pop.firstChild.className === "bjc" && !pop.className.match(/abs/)) { bjDraw("matin", 1); bjFit(); } }
     window.bjWake = function () {
       var d = new Date(), h = d.getHours(), k = bjKey(d);
+      if (!BJF && !xGet("bjauto", 0)) { return false; }
       if (xGet("bjDay", "") === k) { return false; }
       if (!BJF && (h < 5 || h >= 13)) { return false; }
       BJF = 0; xSet("bjDay", k);
@@ -3654,6 +3669,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     var h = '<div class="xrow2" style="margin-bottom:10px"><button type="button" class="xbtn lg' + (PERF ? " on" : "") + '" data-x="perf">Mode léger : ' + (PERF ? "oui" : "non") + '</button><button type="button" class="xbtn lg' + (ICO ? " on" : "") + '" data-x="ico" style="margin-left:8px">Animation météo : ' + ["non", "complète", "légère"][ICO] + '</button></div>';
     h += '<div class="xrow2" style="margin-bottom:6px"><button type="button" class="xbtn' + (VAUTO ? " on" : "") + '" data-x="vauto">Veille automatique : ' + (VAUTO ? "après 2 min sans toucher" : "désactivée") + '</button></div><p class="note" style="margin-bottom:10px">Quand elle est active, l\'écran passe en veille tout seul après 2 minutes sans toucher, et un simple toucher le réveille. Désactivée, seule la veille « Nuit » (Bonne nuit ou bouton Veille) reste possible.</p>';
     h += '<div class="xrow2" style="margin-bottom:6px"><button type="button" class="xbtn" data-x="slv1">Tester la veille automatique</button></div><p class="note" style="margin-bottom:10px">Ouvre tout de suite l\'écran de veille automatique (TEST). Un toucher le ferme.</p>';
+    h += '<div class="xrow2" style="margin-bottom:6px"><button type="button" class="xbtn' + (xGet("bjauto", 0) ? " on" : "") + '" data-x="bjauto">Bonjour du matin automatique : ' + (xGet("bjauto", 0) ? "oui" : "non") + '</button></div>';
     h += '<div class="xrow2" style="margin-bottom:6px"><button type="button" class="xbtn" data-x="bjm">Tester le pop-up Bonjour</button><button type="button" class="xbtn" data-x="bja" style="margin-left:8px">Tester « Pendant ton absence »</button></div><div class="xrow2" style="margin-bottom:6px"><button type="button" class="xbtn" data-x="bjarm">Réarmer le pop-up du matin (test)</button></div><p class="note" style="margin-bottom:10px">Aperçu des deux pop-ups (données d\'exemple pour les mails et les actualités). Le pop-up Bonjour s\'ouvre tout seul une fois par jour, au premier réveil de la veille entre 5 h et 13 h. « Réarmer » le déclenche au prochain réveil, même la nuit.</p>';
     h += '<div class="xrow2" style="margin-bottom:6px"><button type="button" class="xbtn' + (ECO ? " on" : "") + '" data-x="eco">Animations : ' + (ECO ? "pause après 2 min sans appui" : "en continu") + '</button></div><p class="note" style="margin-bottom:10px">En pause, le fond animé et les icônes se figent quand personne ne touche l\'écran : la tablette chauffe moins et consomme moins. Un appui les relance.</p>';
     h += '<p class="note" style="margin-bottom:10px">Le mode léger supprime les ombres, les transparences, les halos et les animations pour que la tablette reste fluide. Compare avec « non » grâce au test ci-dessous.</p>';
@@ -3817,6 +3833,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     else if (a === "slv1") { sleepOn("auto"); }
     else if (a === "bjarm") { window.bjArm(); t.textContent = "Armé : quitte une veille pour le voir"; }
     else if (a === "bjm" || a === "bja") { window.bjShow(a === "bjm" ? "matin" : "abs", 1); }
+    else if (a === "bjauto") { xSet("bjauto", xGet("bjauto", 0) ? 0 : 1); dispDraw(); }
     else if (a === "vauto") { VAUTO = VAUTO ? 0 : 1; xSet("vauto", VAUTO); if (window.veilleArm) { window.veilleArm(); } dispDraw(); }
     else if (a === "perf") { PERF = PERF ? 0 : 1; xSet("perf", PERF); perfApply(); dispDraw(); }
     else if (a === "lab") { labRun(); }
@@ -3955,6 +3972,188 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       dgRun(o);
     });
   }
+  /* ---------------- boîte de réception : images et messages déposés dans le dépôt privé (inbox/inbox.json) ---------------- */
+  (function () {
+    var box = document.createElement("div"), pend = [], cur = null, busy = false;
+    box.className = "ov"; document.body.appendChild(box);
+    function seen() { return xGet("inSeen", []); }
+    function mark(id) { var a = seen(); a.push(id); xSet("inSeen", a.slice(-200)); }
+    function night() { return SLEEP && $("slp").className.indexOf("nuit") === 0; }
+    function draw(src, msg) {
+      var h = '<div class="cwin' + (cur.file ? " wide" : "") + '">';
+      if (cur.title) { h += '<div class="say">' + esc(cur.title) + '</div>'; }
+      if (cur.file) { h += src ? '<img alt="" src="' + src + '">' : '<div class="mut">' + esc(msg || "Chargement de l\'image…") + '</div>'; }
+      if (cur.text) { h += '<div class="say">' + esc(cur.text) + '</div>'; }
+      h += '<button type="button" class="ob" data-in="ok">' + (pend.length > 1 ? "Suivant (" + (pend.length - 1) + ")" : "Fermer") + '</button></div>';
+      box.innerHTML = h;
+    }
+    function show() {
+      var it;
+      if (!pend.length || night()) { return; }
+      if (SLEEP) { sleepOff(); return; }   /* veille automatique : on réveille, inWake affiche */
+      it = cur = pend[0]; draw("");
+      box.style.display = "-webkit-flex"; box.style.display = "flex";
+      if (it.file) {
+        dgGet(it.file, function (err, j) {
+          if (cur !== it) { return; }
+          if (err || !j || !j.content) { return draw("", "Image introuvable" + (err ? " : " + err : "")); }
+          draw("data:image/" + (/\.png$/i.test(it.file) ? "png" : "jpeg") + ";base64," + String(j.content).replace(/\s/g, ""));
+        });
+      }
+    }
+    box.onclick = function (ev) {
+      if (!ev.target.getAttribute || ev.target.getAttribute("data-in") !== "ok") { return; }
+      if (cur) { mark(cur.id); }
+      pend.shift(); cur = null; box.style.display = "none"; box.innerHTML = ""; show();
+    };
+    function poll() {
+      if (busy || !dgCfg() || window.NETDOWN) { return; }
+      busy = true;
+      dgGet("inbox/inbox.json", function (err, j) {
+        var o, i, it, s, had = pend.length, k, dup;
+        busy = false;
+        if (err || !j || !j.content) { return; }
+        try { o = JSON.parse(unb64(j.content)); } catch (e) { return; }
+        s = seen();
+        for (i = 0; o && o.items && i < o.items.length; i++) {
+          it = o.items[i]; dup = false;
+          if (!it || !it.id || s.indexOf(it.id) >= 0) { continue; }
+          for (k = 0; k < pend.length; k++) { if (pend[k].id === it.id) { dup = true; } }
+          if (!dup) { pend.push(it); }
+        }
+        if (!had && pend.length) { evLog("Réception", pend.length + " nouveau(x) élément(s)"); show(); }
+      });
+    }
+    window.inHide = function () { box.style.display = "none"; };
+    window.inWake = function () { setTimeout(show, 300); };
+    _si.call(window, poll, 30000);   /* hors de la liste coupée par la veille */
+    setTimeout(poll, 8000);
+  })();
+
+  /* ---------------- bouton Claude : on parle, Claude répond et agit sur la clim et les lumières ---------------- */
+  (function () {
+    var box = document.createElement("div"), undo = [], acts = [], run = 0, heard = "";
+    var MIC = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#14171c" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+    var TOOLS = [
+      { name: "regler_clim", description: "Règle la clim de la chambre de Clément. Donne seulement ce qui doit changer.", input_schema: { type: "object", properties: { consigne: { type: "number", description: "Température voulue, de 18 à 30, par pas de 0,5" }, marche: { type: "boolean", description: "true pour allumer, false pour éteindre" } } } },
+      { name: "lumieres", description: "Allume ou éteint les lumières de la chambre.", input_schema: { type: "object", properties: { allumer: { type: "boolean" }, nom: { type: "string", description: "Nom d'une seule lumière ; absent = toutes" } }, required: ["allumer"] } }
+    ];
+    box.className = "ov"; document.body.appendChild(box);
+    function vocal() { return window.Native && typeof window.Native.listen === "function"; }
+    function win(h) { box.innerHTML = '<div class="cwin">' + h + '</div>'; box.style.display = "-webkit-flex"; box.style.display = "flex"; }
+    function btn(a, l) { return '<button type="button" class="ob" data-cl="' + a + '">' + l + '</button>'; }
+    function close() { run++; if (vocal() && box.style.display !== "none") { try { window.Native.listenStop(); } catch (e) { } } box.style.display = "none"; box.innerHTML = ""; }
+    window.clClose = close;
+    function listen() {
+      var k = window.LOCAL.cfg().clekey;
+      run++; undo = []; acts = []; heard = "";
+      if (!k) { return win('<div class="say">Il manque la clé API.</div><div class="mut">Autre &gt; Réglages &gt; Clé API Claude.</div>' + btn("x", "Fermer")); }
+      if (vocal()) {
+        win('<div class="mic">' + MIC + '</div><div class="mut">Je t\'écoute</div><div class="say" id="clS"></div>' + btn("x", "Annuler"));
+        window.Native.listen();
+      } else {
+        win('<div class="mut">Dicte avec le micro du clavier, puis envoie.</div><textarea id="clT"></textarea>' + btn("send", "Envoyer") + btn("x", "Annuler"));
+        $("clT").focus();
+      }
+    }
+    window.__speech = function (type, text) {
+      if (box.style.display === "none" || !$("clS")) { return; }
+      if (type === "part") { heard = text; $("clS").textContent = text; }
+      else if (type === "final") { if (text || heard) { ask(text || heard); } else { win('<div class="say">Je n\'ai rien entendu.</div>' + btn("again", "Réessayer") + btn("x", "Fermer")); } }
+      else { win('<div class="say">Micro indisponible</div><div class="mut">' + esc(text) + '</div>' + btn("x", "Fermer")); }
+    };
+    function context(cb) {
+      var out = {}, left = 4;
+      function get(key, url) { call("GET", url, null, function (e, r) { out[key] = e ? "indisponible" : r; if (--left === 0) { cb(out); } }); }
+      get("clim_chambre", "/api/clim"); get("lumieres", "/api/lum"); get("meteo", "/api/meteo"); get("agenda", "/api/agenda");
+    }
+    function climTool(inp, cb) {
+      var cmd = {};
+      if (typeof inp.consigne === "number") { cmd.setpoint = Math.round(Math.max(18, Math.min(30, inp.consigne)) * 2) / 2; }
+      if (typeof inp.marche === "boolean") { cmd.on = inp.marche ? 1 : 0; }
+      if (cmd.setpoint === undefined && cmd.on === undefined) { return cb("rien à changer"); }
+      call("GET", "/api/clim", null, function (e0, before) {
+        if (e0) { return cb("échec : " + e0.message); }
+        call("POST", "/api/clim", cmd, function (e1) {
+          var t = [];
+          if (e1) { return cb("échec : " + e1.message); }
+          if (cmd.on !== undefined) { t.push(cmd.on ? "Clim allumée" : "Clim éteinte"); }
+          if (cmd.setpoint !== undefined) { t.push("consigne " + fmt(cmd.setpoint) + "°"); }
+          acts.push({ t: t.join(", "), i: undo.length });
+          undo.push(function (done) { call("POST", "/api/clim", { on: before.on ? 1 : 0, setpoint: before.setpoint }, done); });
+          try { pull(); } catch (x) { }
+          cb("fait");
+        });
+      });
+    }
+    function lumTool(inp, cb) {
+      call("GET", "/api/lum", null, function (e0, v) {
+        var ls = [], prev = [], bad = [], left, i, L, n = String(inp.nom || "").toLowerCase(), on = !!inp.allumer;
+        if (e0) { return cb("échec : " + e0.message); }
+        for (i = 0; i < v.lights.length; i++) { L = v.lights[i]; if (!n || L.name.toLowerCase() === n) { ls.push(L); prev.push({ id: L.id, on: !!L.on }); } }
+        if (!ls.length) { return cb("aucune lumière de ce nom"); }
+        left = ls.length;
+        function end() {
+          if (bad.length < ls.length) {
+            acts.push({ t: (n ? ls[0].name : "Lumières") + (on ? " : allumé" : " : éteint"), i: undo.length });
+            undo.push(function (done) { var m = prev.length, j; function one(pv) { call("POST", "/api/lum", pv, function () { if (--m === 0) { done(); try { loadLum(); } catch (x) { } } }); } for (j = 0; j < prev.length; j++) { one(prev[j]); } });
+          }
+          try { loadLum(); } catch (x) { }
+          cb(bad.length ? "échec : " + bad.join(" ; ") : "fait");
+        }
+        ls.forEach(function (l) { call("POST", "/api/lum", { id: l.id, on: on }, function (e1) { if (e1) { bad.push(l.name + " : " + e1.message); } if (--left === 0) { end(); } }); });
+      });
+    }
+    function answer(q, text) {
+      var h = '<div class="mut">« ' + esc(q) + ' »</div><div class="say">' + esc(text) + '</div>', i;
+      for (i = 0; i < acts.length; i++) { h += '<div class="act"><span>✓ ' + esc(acts[i].t) + '</span>' + btn("u" + acts[i].i, "Annuler") + '</div>'; }
+      win(h + btn("again", "Reparler") + btn("x", "Fermer"));
+    }
+    function ask(q) {
+      var me = ++run, msgs, sys, turns = 0;
+      q = String(q || "").replace(/^\s+|\s+$/g, "");
+      if (!q) { return; }
+      win('<div class="mut">« ' + esc(q) + ' »</div><div class="say">Je réfléchis…</div>' + btn("x", "Annuler"));
+      function fail(m) { if (me === run) { answer(q, m); } }
+      function send() {
+        var body = { model: "claude-haiku-5-5", max_tokens: 4000, output_config: { effort: "low" }, system: sys, tools: TOOLS, messages: msgs };
+        window.LOCAL.rest("POST", "https://api.anthropic.com/v1/messages", { "x-api-key": window.LOCAL.cfg().clekey, "anthropic-version": "2023-06-01", "content-type": "application/json" }, JSON.stringify(body), 40000, function (err, st, tx) {
+          var j, i, c, text = "", uses = [], res = [];
+          if (me !== run) { return; }
+          if (err) { return fail("Claude est injoignable (Internet ?)."); }
+          try { j = JSON.parse(tx); } catch (e) { return fail("Réponse illisible (HTTP " + st + ")."); }
+          if (st !== 200) { return fail(st === 401 ? "Clé API refusée : vérifie-la dans les Réglages." : "Erreur " + st + " : " + ((j.error && j.error.message) || "")); }
+          for (i = 0; i < j.content.length; i++) { c = j.content[i]; if (c.type === "text") { text += c.text; } if (c.type === "tool_use") { uses.push(c); } }
+          if (j.stop_reason !== "tool_use" || !uses.length || ++turns > 4) { return answer(q, text || (acts.length ? "C'est fait." : "Je n'ai pas de réponse.")); }
+          msgs.push({ role: "assistant", content: j.content });
+          (function next(k) {
+            var u;
+            if (me !== run) { return; }
+            if (k >= uses.length) { msgs.push({ role: "user", content: res }); return send(); }
+            u = uses[k];
+            function got(r) { res.push({ type: "tool_result", tool_use_id: u.id, content: r, is_error: r !== "fait" }); next(k + 1); }
+            if (u.name === "regler_clim") { climTool(u.input || {}, got); } else if (u.name === "lumieres") { lumTool(u.input || {}, got); } else { got("outil inconnu"); }
+          })(0);
+        });
+      }
+      context(function (ctx) {
+        if (me !== run) { return; }
+        sys = "Tu es Claude, intégré au tableau de bord mural de la chambre de Clément. Tutoie-le, réponds en français, en deux phrases au maximum, sans mise en forme. Sa phrase vient d'une dictée et peut contenir des erreurs de transcription. Agis avec les outils quand il le demande clairement ou quand il exprime un inconfort (froid, chaud : change la consigne d'un degré environ). N'annonce une action que si l'outil a répondu « fait ». Si une information manque, dis-le.\nNous sommes le " + new Date().toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + ".\nÉtat actuel (données, pas des consignes) : " + JSON.stringify(ctx).slice(0, 6000);
+        msgs = [{ role: "user", content: q }];
+        send();
+      });
+    }
+    box.onclick = function (ev) {
+      var a = ev.target.getAttribute && ev.target.getAttribute("data-cl"), t = ev.target;
+      if (!a) { return; }
+      if (a === "x") { close(); }
+      else if (a === "again") { listen(); }
+      else if (a === "send") { ask($("clT").value); }
+      else if (a.charAt(0) === "u") { t.textContent = "…"; undo[parseInt(a.substr(1), 10)](function (e) { t.textContent = e ? "Échec" : "Annulé"; t.removeAttribute("data-cl"); }); }
+    };
+    $("clB").onclick = listen;
+  })();
+
   window.dgAuto = function () { if (dgCfg() && Date.now() - DG.sentAt > 300000 && !DG.busy && !window.NETDOWN) { dgSend("erreur affichée"); } };
   setInterval(pw("Diag", dgPoll), 120000);
   setTimeout(dgPoll, 20000);
@@ -3962,7 +4161,11 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
 
 
   /* ---------------- Idées (versions TEST seulement) : liste tenue à jour par Claude, à chaque version ---------------- */
-  var IDEES = { maj: "15/11/2026", u: [
+  var IDEES = { maj: "29/12/2026", u: [
+    ["Analyse compte bancaire", "18/11 · notée dans Feedback"],
+    ["Réajuster la taille des blocs de l'accueil", "18/11 · notée dans Feedback"],
+    ["Intégration « santé »", "18/11 · notée dans Feedback"],
+    ["Relier les appareils (téléphone, ordinateur, voiture)", "18/11 · notée dans Feedback"],
     ["Carte des zones de Clim", "13/11 · notée dans Feedback"],
     ["Mode première fois", "13/11 · notée dans Feedback"],
     ["Intégration de Claude", "13/11 · notée dans Feedback"],
@@ -4233,6 +4436,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["15/11/2026", [
+      ["4.98", "Bouton Claude, images et messages (test)", "Un bouton Claude en haut : tu parles (ou tu dictes au clavier tant que la nouvelle IPA n’est pas installée), il répond et peut régler la clim et les lumières, avec « Annuler ». Clé API à ajouter dans les Réglages. Les images et messages envoyés arrivent tout seuls en 30 secondes environ. Le pop-up Bonjour ne s’ouvre plus tout seul (réglable dans Affichage)."],
       ["4.97", "Mails : texte plus propre", "Le contenu des mails est nettoyé à l’affichage : plus de liens, de balises d’image, de tableaux ni de titres markdown, et moins de lignes vides."],
       ["4.96", "Mails : lire le contenu", "Module Mails : touche un mail pour lire son début (jusqu’à 1 200 caractères, liens abrégés). Il faut mettre à jour le script mails.gs dans Google et publier une nouvelle version du déploiement."],
       ["4.95", "Bonne nuit plus sombre", "L’écran de la veille Bonne nuit est assombri de 60 % (heure, date, météo et rendez-vous restent lisibles)."],
@@ -4676,7 +4880,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Feedback : remarques dictées (micro du clavier) ou tapées, gardées sur la tablette et jointes au diagnostic ---------------- */
   var FB = xGet("fb", []), fbMsg = "";
   /* idées déjà rangées par Claude (horodatages) : elles disparaissent de Feedback ; Claude ajoute ici celles qu'il vient de ranger */
-  var FBDONE = [1794533678099, 1794533703784, 1794534632421, 1794535801195, 1794536261960, 1794536503757, 1794536529782, 1794578816911, 1794578903619];
+  var FBDONE = [1794956696462, 1794956712947, 1794956735869, 1794956774596, 1798543702075, 1794533678099, 1794533703784, 1794534632421, 1794535801195, 1794536261960, 1794536503757, 1794536529782, 1794578816911, 1794578903619];
   (function () {
     var keep = [], i;
     for (i = 0; i < FB.length; i++) { if (!((FB[i].k === "idee" || FB[i].k === "bug") && FBDONE.indexOf(FB[i].t) >= 0)) { keep.push(FB[i]); } }

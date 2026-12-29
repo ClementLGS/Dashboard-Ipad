@@ -55,6 +55,10 @@
 	<string>Le tableau de bord parle à la clim Airzone de ta chambre, sur ton réseau Wi-Fi.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Le tableau de bord allume et règle la lumière LED de ta chambre en Bluetooth.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le micro sert au bouton Claude : tu parles, le tableau de bord transcrit ta demande.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Ta voix est transcrite en texte pour le bouton Claude.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

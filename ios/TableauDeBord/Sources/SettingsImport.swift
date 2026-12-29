@@ -5,7 +5,7 @@ import CryptoKit
 /// Fonction pure (sans interface) pour pouvoir la tester sur GitHub Actions.
 enum SettingsImport {
     /// Champs de la page Réglages (Autre > Réglages).
-    static let settingKeys = ["updurl", "diagrepo", "diagtok", "airzone", "system", "zone", "lat", "lon", "ical",
+    static let settingKeys = ["updurl", "diagrepo", "diagtok", "airzone", "system", "zone", "lat", "lon", "ical", "clekey",
                               "lum", "lum2", "tyname", "tyregion", "tyid", "tysecret", "tydevice", "tycode"]
     /// Noms utilisés dans l'ancien tuya.txt.
     static let tuyaKeys = ["id": "tyid", "secret": "tysecret", "device": "tydevice",

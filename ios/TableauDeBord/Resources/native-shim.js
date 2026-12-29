@@ -90,6 +90,8 @@
     appInfo: function () { return ST.appVer ? String(ST.appVer) + " · pont " + String(ST.bridge || "?") : ""; },
     otaSave: function (html, vj) { return otaSend(html, vj); },
     otaSaveSigned: function (html, vj) { return otaSend(html, vj); },
+    listen: function () { post("listen", []); },
+    listenStop: function () { post("listenStop", []); },
     otaClear: function () { post("otaClear", []); },
     reloadUi: function () { post("reloadUi", []); },
     readDropped: function () { return ""; },

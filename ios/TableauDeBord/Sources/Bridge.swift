@@ -8,6 +8,7 @@ final class Bridge {
     private let defaults = UserDefaults.standard
     private let cfgKey = "tdb.cfg.v1"
     private let ble = BleLights()
+    private let speech = SpeechListener()
     private lazy var session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.waitsForConnectivity = false
@@ -148,6 +149,7 @@ final class Bridge {
         tysecret=
         tydevice=
         tycode=
+        clekey=
         """
         try? sample.write(to: dir.appendingPathComponent("exemple-reglages.txt"), atomically: true, encoding: .utf8)
     }
@@ -181,6 +183,13 @@ final class Bridge {
               let data = try? JSONSerialization.data(withJSONObject: obj),
               let s = String(data: data, encoding: .utf8) else { return "{}" }
         return s
+    }
+
+    /// Texte quelconque -> littéral JavaScript sûr.
+    private func jsString(_ s: String) -> String {
+        guard let data = try? JSONSerialization.data(withJSONObject: [s]),
+              let a = String(data: data, encoding: .utf8) else { return "\"\"" }
+        return String(a.dropFirst().dropLast())
     }
 
     /// Code JavaScript injecté au démarrage de la page : le pont window.Native avec l'état initial.
@@ -236,6 +245,14 @@ final class Bridge {
             applyBrightness(sleeping)
         case "reloadUi":
             DispatchQueue.main.async { reloadPage() }
+        case "listen":
+            speech.start { [weak self] type, text in
+                guard let self = self else { return }
+                let js = "window.__speech&&window.__speech(\(self.jsString(type)),\(self.jsString(text)))"
+                DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+        case "listenStop":
+            speech.cancel()
         case "otaClear":
             Ota.clear()
         default:
