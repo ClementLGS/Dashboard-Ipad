@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:14500 TDBA:211-->
+<!--TDBV:14600 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2470,7 +2470,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("14500", 10) || 0, UI_NAME = "5.5 iPad (beta)".charAt(0) === "_" ? "?" : "5.5 iPad (beta)";
+  var UI_CODE = parseInt("14600", 10) || 0, UI_NAME = "5.6 iPad (beta)".charAt(0) === "_" ? "?" : "5.6 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -4300,7 +4300,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     function clear(all) { QE.innerHTML = AE.innerHTML = NE.innerHTML = ""; QE.className = ""; UN.style.display = "none"; if (all) { CS.innerHTML = ""; cards = []; queue = []; } }
     function hush() { if (speaking) { speaking = false; window.LOCAL.sys("sayStop", {}, function () { }); } }
     function fresh() { hist = []; priv = false; web = false; }
-    function reset() { run++; hush(); undo = []; acts = []; links = []; later = null; heard = ""; queue = []; }
+    function reset() { run++; brief = false; hush(); undo = []; acts = []; links = []; later = null; heard = ""; queue = []; }
     function noKey() { note("Il manque la clé API : Autre, Réglages, Clé API Claude."); }
     /* soft : simple avis, l'écran n'est pas assombri et reste utilisable */
     function note(t, soft) { open(); if (soft) { UI.className = "on soft"; } st = "msg"; clear(); words(QE, t); fit(); quietAt = Date.now() + (soft ? 4000 : 1500); }
@@ -4313,11 +4313,22 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     }
     function mic() { st = "listen"; heard = ""; lisAt = Date.now(); try { window.Native.listen(); } catch (e) { note("Micro indisponible."); } }
     /* écoute permanente de « Claude » : seulement écran allumé, et si l'IPA sait le faire */
+    var AMB = [0, 0], ambT = 0, brief = false;   /* phrases entendues sans « Claude », dont ordres reconnus : seuls ces deux nombres sont gardés */
+    function canAmb() { return !!(window.Native && window.Native.wakeOrders); }
+    function ordHints() { var R = xGet("clRout", {}), k, h = ["allume la lumière", "éteins la lumière", "allume la LED", "éteins la LED", "allume Lego", "éteins Lego", "clim à 21", "allume la clim", "éteins la clim", "mode nuit"]; for (k in R) { h.push("mode " + R[k].nom, "lance " + R[k].nom); } return h; }
+    /* ordre donné sans dire « Claude » : la phrase entière doit être un ordre, rien d'autre ne sort de l'iPad ni n'ouvre le micro */
+    function heard1(text) {
+      var q, now = Date.now();
+      if (!xGet("clamb", 0) || isOpen || SLEEP) { return; }
+      AMB[0]++; q = quick(text);
+      if (!q || !q.amb || now - ambT < 2500) { return; }
+      AMB[1]++; ambT = now; reset(); fresh(); srcV = "sans Claude"; open(); ask(text); brief = true;
+    }
     function canWake() { return !!(window.Native && typeof window.Native.wakeStart === "function"); }
     function wakeApply() {
       var on = canWake() && !!xGet("wake", 0) && !SLEEP;
       $("clB").className = on ? "ear" : "";
-      if (canWake()) { try { if (on) { window.Native.wakeStart(); } else { window.Native.wakeStop(); } } catch (e) { } }
+      if (canWake()) { try { if (on) { window.Native.wakeStart(!!xGet("clamb", 0), ordHints()); } else { window.Native.wakeStop(); } } catch (e) { } }
     }
     window.clWake = wakeApply;
     function part(text) {
@@ -4328,6 +4339,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     function alive() { try { if (window.veilleArm) { window.veilleArm(); } } catch (e) { } }
     window.__wake = function (type, text) {
       if (SLEEP || !xGet("wake", 0)) { return; }
+      if (type === "heard") { return heard1(text); }
       if (type === "wake") {
         if (isOpen) { return; }
         reset(); fresh(); open(); srcV = "mot Claude"; answered = false;
@@ -4761,7 +4773,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       QE.className = "sm"; AE.innerHTML = ""; AE.className = text.length > 150 ? "lg" : ""; words(QE, q); ms = words(AE, text, 70); NE.textContent = info.join(" · ");
       UN.style.display = undo.length ? "block" : "none"; UN.textContent = "Annuler"; UN.disabled = false;
       fit(); alive(); flush(); answered = true; revealEnd = Date.now() + ms;
-      if (ph) { st = "msg"; quietAt = Date.now() + ms + 1000; if (later) { runLater(me); } return; }
+      if (ph || brief) { brief = false; st = "msg"; quietAt = Date.now() + ms + 1000; if (later) { runLater(me); } return; }
       if (later) { st = "answer"; if (voice) { talk(); } else { setTimeout(function () { runLater(me); }, ms); } return; }
       if (voice) { st = "answer"; return talk(); }
       go2(ms);
@@ -4781,11 +4793,11 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     function quick(q) {
       var n = norm(q).replace(/^(ok |dis |s il te plait |claude )+/, "").replace(/( s il te plait| stp| merci| claude)+$/, ""), m, R = xGet("clRout", {}), r = R[n] || R[n.replace(/^(lance|active|mets|demarre) (le |la |l )?(mode |routine )?/, "")] || R[n.replace(/^mode /, "")];
       if (/^(merci|c est bon|stop|ferme|ferme toi|rien|laisse tomber|au revoir)$/.test(n)) { return { end: 1 }; }
-      if (r) { return { f: function (cb) { runRout(r, cb); }, t: r.nom + ", c'est fait." }; }
-      if ((m = /^(allume|eteins) (la |les |toutes les )?(lumiere|lumieres|led|lego)$/.exec(n))) { r = m[1] === "allume"; return { f: function (cb) { tool("lumieres", { allumer: r, nom: /^le/.test(m[3]) ? m[3] : "" }, cb); }, t: r ? "C'est allumé." : "C'est éteint." }; }
-      if ((m = /^(mets |met |regle )?(la )?(clim|consigne) (a |sur )?(\d{2})([, ]5)?( degres?)?$/.exec(n)) && +m[5] >= 18 && +m[5] <= 30) { r = +m[5] + (m[6] ? 0.5 : 0); return { f: function (cb) { tool("regler_clim", { consigne: r }, cb); }, t: "Clim à " + n1(r) + "°." }; }
-      if ((m = /^(allume|eteins|coupe) la clim$/.exec(n))) { return { f: function (cb) { tool("regler_clim", { marche: m[1] === "allume" }, cb); }, t: m[1] === "allume" ? "Clim allumée." : "Clim éteinte." }; }
-      if (/^bonne nuit$/.test(n)) { return { f: function (cb) { tool("veille", { type: "bonne_nuit" }, cb); }, t: "Bonne nuit, Clément." }; }
+      if (r) { return { amb: /^(lance|active|demarre|mets|mode) /.test(n) ? 1 : 0, f: function (cb) { runRout(r, cb); }, t: r.nom + ", c'est fait." }; }
+      if ((m = /^(allume|eteins) (la |les |toutes les )?(lumiere|lumieres|led|lego)$/.exec(n))) { r = m[1] === "allume"; return { amb: 1, f: function (cb) { tool("lumieres", { allumer: r, nom: /^le/.test(m[3]) ? m[3] : "" }, cb); }, t: r ? "C'est allumé." : "C'est éteint." }; }
+      if ((m = /^(mets |met |regle )?(la )?(clim|consigne) (a |sur )?(\d{2})([, ]5)?( degres?)?$/.exec(n)) && +m[5] >= 18 && +m[5] <= 30) { r = +m[5] + (m[6] ? 0.5 : 0); return { amb: 1, f: function (cb) { tool("regler_clim", { consigne: r }, cb); }, t: "Clim à " + n1(r) + "°." }; }
+      if ((m = /^(allume|eteins|coupe) la clim$/.exec(n))) { return { amb: 1, f: function (cb) { tool("regler_clim", { marche: m[1] === "allume" }, cb); }, t: m[1] === "allume" ? "Clim allumée." : "Clim éteinte." }; }
+      if (/^(bonne nuit|mode nuit)$/.test(n)) { return { amb: n === "mode nuit" ? 1 : 0, f: function (cb) { tool("veille", { type: "bonne_nuit" }, cb); }, t: "Bonne nuit, Clément." }; }
       return null;
     }
     /* ---- 5.5 : suivi de Claude (journal vocal, compteurs, erreurs) et ses écrans dans Autre ---- */
@@ -4852,7 +4864,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       if (m === "clhub") {
         if (ks.length) { h += H3("Tes routines") + '<div class="xrow2 clw">' + ks.map(function (q) { return bt("run", R[q].nom, esc(R[q].nom)); }).join("") + '</div>'; }
         for (i = 0; i < SAY.length; i++) { h += H3(SAY[i][0]) + '<div class="xrow2 clw">' + SAY[i][1].map(function (q) { return bt("run", q, esc(q)); }).join("") + '</div>'; }
-        h += H3("Ce que Claude peut faire seul") + rowX("wake", "Écouter « Claude »", "Dis « Claude… » sans toucher l'écran. Le son part chez Apple dès qu'une voix est détectée.", !!xGet("wake", 0)) + rowX("nud", "Prévenir de lui-même", "Rendez-vous proche, pluie dans l'heure, batterie faible. De 7 h à 23 h.", !!xGet("clnud", 1)) + rowX("phone", "Ordres depuis l'iPhone", "Relève le dépôt privé toutes les 10 s. Le raccourci iPhone reste à créer.", !!xGet("clphone", 0));
+        h += H3("Ce que Claude peut faire seul") + rowX("wake", "Écouter « Claude »", "Dis « Claude… » sans toucher l'écran. Le son part chez Apple dès qu'une voix est détectée.", !!xGet("wake", 0)) + rowX("amb", "Ordres sans dire « Claude »", canAmb() ? "« Éteins la lumière », « clim à 21 », « mode cinéma », « mode nuit ». La phrase doit être exactement un ordre. La télé peut en déclencher." : "Demande l'IPA 5.6.", canAmb() ? !!xGet("clamb", 0) : "IPA 5.6") + rowX("nud", "Prévenir de lui-même", "Rendez-vous proche, pluie dans l'heure, batterie faible. De 7 h à 23 h.", !!xGet("clnud", 1)) + rowX("phone", "Ordres depuis l'iPhone", "Relève le dépôt privé toutes les 10 s. Le raccourci iPhone reste à créer.", !!xGet("clphone", 0));
         h += H3("Sa façon de répondre") + rowX("voice", "Réponses à voix haute", "Claude lit sa réponse.", !!xGet("clvoice", 0)) + rowX("model", "Modèle", "Haiku : rapide et économique. Sonnet : plus malin, plus cher.", xGet("clmodel", 0) ? "Sonnet" : "Haiku") + rowX("cal", "Calendrier iCloud", "Affiche les événements de l'iPad, et Claude peut en ajouter.", !!xGet("calnat", 0));
         h += H3("Ses données") + rowX("go:clrout", "Routines", ks.length ? esc(ks.map(function (q) { return R[q].nom; }).join(", ")) : "Aucune pour l'instant", String(ks.length)) + rowX("go:clmem", "Mémoire", "Ce que tu lui as demandé de retenir.", String(notes().length)) + rowX("go:cljour", "Journal vocal", "Tout ce que tu lui as dit, et ses réponses.", String(VL.length)) + rowX("dbg", "Diagnostic", "État des services, erreurs et codes.");
         h += H3("Essais des fonctions de l'iPad");
@@ -4886,7 +4898,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var f = FM, R, k, n, arm = ARM; ARM = "";
       function t(key, def) { xSet(key, xGet(key, def) ? 0 : 1); }
       if (f && $("clNm")) { f.name = $("clNm").value; }
-      if (a === "wake") { t("wake", 0); wakeApply(); } else if (a === "nud") { t("clnud", 1); } else if (a === "phone") { t("clphone", 0); } else if (a === "voice") { t("clvoice", 0); } else if (a === "model") { t("clmodel", 0); }
+      if (a === "wake") { t("wake", 0); if (!xGet("wake", 0)) { xSet("clamb", 0); } wakeApply(); } else if (a === "amb") { if (!canAmb()) { return; } t("clamb", 0); if (xGet("clamb", 0)) { xSet("wake", 1); } wakeApply(); } else if (a === "nud") { t("clnud", 1); } else if (a === "phone") { t("clphone", 0); } else if (a === "voice") { t("clvoice", 0); } else if (a === "model") { t("clmodel", 0); }
       else if (a === "cal") { return calToggle(); } else if (a === "dbg") { return openDbg(); }
       else if (a.indexOf("go:") === 0) { FM = null; return xOpen(a.substr(3)); }
       else if (a === "run") { return runT(v); }
@@ -4916,12 +4928,12 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
         + "<p>Tokens du jour : " + s.i + " reçus par Claude, " + s.o + " écrits" + (s.ih + s.oh ? " · Haiku ≈ " + ((s.ih * 0.1 + s.oh * 0.5) / 1e6 + s.web * 0.01).toFixed(4) + " $ (estimation)" : "") + (s.n ? " · réponse en " + n1(s.ms / s.n / 1000) + " s en moyenne" : "") + "</p>"
         + "<p>Dernière phrase : " + (l ? "« " + esc(l.q) + " », " + ago(l.t) + (l.e ? ' <span class="e">' + l.e + "</span>" : "") : "aucune") + "</p>"
         + "<p>Micro dans l'appli : " + (vocal() ? yes : no) + (MICL ? " · volume de la voix reçu" : " · volume pas encore reçu") + (MICE ? ' · <span class="e">' + esc(MICE) + "</span>" : "") + "</p>"
-        + "<p>Écoute « Claude » : " + (canWake() ? (xGet("wake", 0) ? "activée" : "désactivée") : no) + " · voix haute : " + (xGet("clvoice", 0) ? "oui" : "non") + " · avis spontanés : " + (xGet("clnud", 1) ? "oui" : "non") + "</p>"
+        + "<p>Écoute « Claude » : " + (canWake() ? (xGet("wake", 0) ? "activée" : "désactivée") : no) + " · ordres sans « Claude » : " + (canAmb() ? (xGet("clamb", 0) ? "activés, " + AMB[0] + " phrases entendues, " + AMB[1] + " ordres" : "désactivés") : "demande l'IPA 5.6") + " · voix haute : " + (xGet("clvoice", 0) ? "oui" : "non") + " · avis spontanés : " + (xGet("clnud", 1) ? "oui" : "non") + "</p>"
         + "<p>Routines : " + Object.keys(xGet("clRout", {})).length + " · mémoire : " + notes().length + " · journal : " + VL.length + " phrases</p>"
         + "<h3>iPad et dépôt privé</h3><p>Fonctions de l'iPad (IPA 5.1 ou plus) : " + (N0.sys ? yes : no) + " · calendrier iCloud : " + (xGet("calnat", 0) ? "activé" : "désactivé") + "</p>"
         + "<p>Boîte de réception : " + dgs("inbox") + "</p><p>Ordres iPhone : " + (xGet("clphone", 0) ? dgs("phone") : "désactivés") + "</p><p>Commandes à distance : " + dgs("commands") + "</p>";
     }
-    window.CL = { draw: draw, act: actX, dbg: dbgHtml, leave: function () { FM = null; ARM = ""; }, snap: function () { return { aujourdhui: stat(), modele: xGet("clmodel", 0) ? "sonnet" : "haiku", cle: !!window.LOCAL.cfg().clekey, micro: vocal(), volumeRecu: MICL, erreurMicro: MICE, ecoute: !!xGet("wake", 0), voix: !!xGet("clvoice", 0), avis: !!xGet("clnud", 1), iphone: !!xGet("clphone", 0), routines: Object.keys(xGet("clRout", {})).length, notes: notes().length, journal: VL.length, depot: DGS }; } };
+    window.CL = { draw: draw, act: actX, dbg: dbgHtml, leave: function () { FM = null; ARM = ""; }, snap: function () { return { aujourdhui: stat(), modele: xGet("clmodel", 0) ? "sonnet" : "haiku", cle: !!window.LOCAL.cfg().clekey, micro: vocal(), volumeRecu: MICL, erreurMicro: MICE, ecoute: !!xGet("wake", 0), sansClaude: !!xGet("clamb", 0), entendues: AMB, voix: !!xGet("clvoice", 0), avis: !!xGet("clnud", 1), iphone: !!xGet("clphone", 0), routines: Object.keys(xGet("clRout", {})).length, notes: notes().length, journal: VL.length, depot: DGS }; } };
     function ask(q) {
       var me = ++run, msgs, sys, turns = 0, fast, t0 = Date.now(), had = null, again = false;
       q = String(q || "").replace(/^\s+|\s+$/g, "");
@@ -5337,6 +5349,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["29/12/2026", [
+      ["5.6", "Ordres sans dire « Claude » (test)", "Option dans Autre > Commandes : « éteins la lumière », « clim à 21 » ou « mode cinéma » marchent directement, écran allumé. Désactivée par défaut ; demande l’IPA 5.6."],
       ["5.5", "Commandes, routines, mémoire et journal vocal (test)", "Nouvelle section Claude dans Autre : tout ce qu’il sait faire à toucher, routines à créer et modifier, notes, et journal de ce que tu dis. Ordres simples faits sur place, avis spontanés, ordres depuis l’iPhone (raccourci à créer). Diagnostic enrichi, codes E20 à E27, erreur 400 corrigée."],
       ["5.4", "Claude : plus fluide, une seule barre (test)", "Il ne reste que la barre du haut : l’onde et le texte du bas sont retirés. Silence porté à 10 secondes. Animations refaites pour l’iPad mini 4, et fond animé coupé pendant que Claude est ouvert."],
       ["5.3", "Nouvel écran de Claude (test)", "Le bouton Claude s’étire en petite barre : tes mots, puis la réponse. Quand un visuel aide, des cartes (agenda, météo, clim, graphique, comparatif, liste, étapes) montent d’une onde. Le micro reste ouvert après la réponse ; tout se referme après 5 secondes de silence. Toucher l’écran met en pause, toucher la barre ferme."],

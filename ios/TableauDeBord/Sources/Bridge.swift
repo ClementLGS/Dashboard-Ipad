@@ -264,7 +264,9 @@ final class Bridge {
         case "listenStop":
             speech.cancel { [weak self] in self?.wake.resume() }
         case "wakeStart":
-            wake.start { [weak self] type, text in
+            let orders = (a.first as? NSNumber)?.boolValue ?? false
+            let hints = a.count > 1 ? (a[1] as? [String]) ?? [] : []
+            wake.start(orders: orders, hints: hints) { [weak self] type, text in
                 guard let self = self else { return }
                 let js = "window.__wake&&window.__wake(\(self.jsString(type)),\(self.jsString(text)))"
                 DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }

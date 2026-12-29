@@ -19,6 +19,9 @@ final class WakeListener {
     private var loud = 0
     private var woken = false
     private var question = ""
+    private var orders = false
+    private var hints = ["Claude"]
+    private var ambient = ""   // phrase en cours, sans « Claude »
     private var segment = 0
     private var starts: [Date] = []
 
@@ -39,8 +42,12 @@ final class WakeListener {
         }
     }
 
-    func start(_ send: @escaping (String, String) -> Void) {
+    /// `orders` : transmet aussi à la page les phrases sans « Claude » ("heard"), pour qu'elle les compare à sa
+    /// liste d'ordres. Rien n'est gardé ni envoyé. `hints` : mots à mieux reconnaître (noms des routines).
+    func start(orders: Bool = false, hints: [String] = [], _ send: @escaping (String, String) -> Void) {
         DispatchQueue.main.async {
+            self.orders = orders
+            self.hints = ["Claude"] + hints.prefix(60)
             self.send = send
             self.enabled = true
             SFSpeechRecognizer.requestAuthorization { status in
@@ -124,7 +131,7 @@ final class WakeListener {
         let me = segment
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
-        req.contextualStrings = ["Claude"]
+        req.contextualStrings = hints
         preroll.forEach { req.append($0) }
         preroll = []
         request = req
@@ -146,7 +153,7 @@ final class WakeListener {
 
     private func read(_ text: String) {
         guard let q = WakeWord.question(in: text) else {
-            if !woken { wait(1.2) }
+            if !woken { ambient = text; wait(1.0) }
             return
         }
         if !woken {
@@ -170,9 +177,9 @@ final class WakeListener {
     }
 
     private func finish() {
-        let was = woken, q = question
+        let was = woken, q = question, other = ambient
         endSegment()
-        if was { send?("final", q) }
+        if was { send?("final", q) } else if orders, !other.isEmpty, other.count < 60 { send?("heard", other) }
     }
 
     private func endSegment() {
@@ -183,6 +190,7 @@ final class WakeListener {
         task?.cancel(); task = nil
         woken = false
         question = ""
+        ambient = ""
     }
 
     private func fail(_ message: String) {
