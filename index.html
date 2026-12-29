@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:14400 TDBA:211-->
+<!--TDBV:14401 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -108,6 +108,7 @@ html.clon #bg i, html.clon #bg b, html.clon #bgA, html.clon #nowFx { display: no
 html.clon #app *, html.clon #app *:before, html.clon #app *:after { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }
 #clU .d { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #06070a; opacity: 0; will-change: opacity; -webkit-transition: opacity .3s !important; transition: opacity .3s !important; }
 #clU.on .d { opacity: .86; }
+#clU.soft { pointer-events: none; } #clU.soft #clBar { pointer-events: auto; } #clU.on.soft .d { opacity: 0; }
 #clBar { position: absolute; }
 #clBar .pn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #1a1c21; border-radius: 38px; -webkit-transform-origin: 0 0; transform-origin: 0 0; will-change: transform; }
 #clBar .pn.mv { -webkit-transition: -webkit-transform .4s cubic-bezier(.22,1,.36,1) !important; transition: transform .4s cubic-bezier(.22,1,.36,1) !important; }
@@ -2451,7 +2452,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("14400", 10) || 0, UI_NAME = "5.4 iPad (beta)".charAt(0) === "_" ? "?" : "5.4 iPad (beta)";
+  var UI_CODE = parseInt("14401", 10) || 0, UI_NAME = "5.4 iPad (labo)".charAt(0) === "_" ? "?" : "5.4 iPad (labo)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -4778,6 +4779,8 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       var me = ++run, msgs, sys, turns = 0, fast;
       q = String(q || "").replace(/^\s+|\s+$/g, "");
       if (!q) { return; }
+      if (answered && undo.length && !UN.disabled && /^(annule|annule ca|non annule|reviens en arriere)$/.test(norm(q))) { words(QE, q); quietAt = Date.now(); UN.onclick2(); if (vocal()) { mic(); } return; }
+      fast = quick(q); if (fast && fast.end) { if (phoneCb) { phoneCb("D'accord."); phoneCb = null; } return close(); }
       if (answered) { clear(); }
       st = "think"; light(18); quietAt = 0; paused = 0; answered = false; revealEnd = 0; turn++; undo = []; acts = []; links = []; later = null; queue = [];
       if (QE.querySelector("textarea")) { QE.innerHTML = ""; } words(QE, q); fit(); alive();
