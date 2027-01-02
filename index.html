@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1114">
 <title>Tableau de bord chambre</title>
-<!--TDBV:15100 TDBA:211-->
+<!--TDBV:15200 TDBA:211-->
 <style>
 /* Samsung mini 0.2 bêta (Android 4.4) : flexbox + marges uniquement, pas de grille, de variables CSS ni de "gap". */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2475,7 +2475,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   var SETF = [["updurl", "Adresse des mises à jour", ""], ["diagrepo", "Dépôt de diagnostic (propriétaire/nom)", ""], ["diagtok", "Jeton du dépôt de diagnostic", "password"], ["airzone", "Airzone (adresse:port)", ""], ["system", "Système Airzone", ""], ["zone", "Zone de la chambre", ""], ["lat", "Latitude", ""], ["lon", "Longitude", ""],
     ["ical", "Lien iCal Google Agenda", ""], ["mailurl", "Lien du script Mails (Apps Script)", "password"], ["lum", "Lumière LED : adresse Bluetooth", ""], ["lum2", "2e lumière (optionnel)", ""],
     ["tyname", "Nom du relais Tuya", ""], ["tyregion", "Région Tuya (eu, eu-w, us…)", ""], ["tyid", "Tuya Access ID", ""], ["tysecret", "Tuya Access Secret", "password"], ["tydevice", "Tuya Device ID", ""], ["tycode", "Tuya : code (switch_1)", ""], ["clekey", "Clé API Claude (bouton Claude)", "password"]];
-  var UI_CODE = parseInt("15100", 10) || 0, UI_NAME = "5.11 iPad (beta)".charAt(0) === "_" ? "?" : "5.11 iPad (beta)";
+  var UI_CODE = parseInt("15200", 10) || 0, UI_NAME = "5.12 iPad (beta)".charAt(0) === "_" ? "?" : "5.12 iPad (beta)";
   (function () { var e = $("ver"); if (e && UI_NAME !== "?") { e.textContent = e.textContent.replace(/Version [^(]*\(beta\)/, "Version " + UI_NAME); } })();
   /* mises à jour signées : version.json est signé (clé privée de Clément) et contient l'empreinte de l'interface et de l'appli */
   function getSig(base, cb) { window.LOCAL.getText(base + "/version.sig?t=" + Date.now(), 15000, function (e, t) { cb(e ? "" : String(t || "").replace(/\s/g, "")); }); }
@@ -3822,38 +3822,43 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
     }
   }
   /* ---- lumière au mouvement : la caméra avant reste active en permanence, sauf pendant Bonne nuit. Lumières éteintes + mouvement = tout s'allume.
-     Si on vient d'éteindre en étant dans la pièce, rien ne se rallume avant MV.wait minutes sans mouvement (la pièce s'est vidée). ---- */
-  var MV = { run: false, last: Date.now(), hold: true, was: null, chk: 0, busy: false, err: "", n: 0 };
+     Seul délai : quelques secondes après une extinction, le temps de reposer la main ou de sortir. ---- */
+  var MV = { run: false, last: 0, off: 0, was: false, chk: 0, why: "", busy: false, err: "", n: 0 };
   function mvOn() { return !!(window.Native && typeof window.Native.sys === "function") && !!xGet("mvL", 1); }
   function mvNight() { return !!SLEEP && $("slp").className.indexOf("nuit") === 0; }
   function mvSync(force) {
     var w = mvOn() && !mvNight();
     if (w === MV.run && !force) { return; }
-    if (w && !MV.run) { MV.last = Date.now(); MV.hold = true; MV.was = null; MV.chk = 0; }
+    if (w && !MV.run) { MV.off = 0; MV.was = false; MV.chk = 0; MV.why = ""; }
     MV.run = w; clearTimeout(SYSCAM);
     if (!window.Native || typeof window.Native.sys !== "function") { return; }
     window.LOCAL.sys(w ? "presence.start" : "presence.stop", {}, function (e) { MV.err = e ? String(e) : ""; if (e) { MV.run = false; } evLog("Caméra", e ? "capteur indisponible : " + e : (w ? "capteur de mouvement actif" : "capteur de mouvement arrêté")); });
   }
+  /* un état seulement supposé (LED pas encore jointe depuis le démarrage) ne compte pas comme allumé : renvoyer « allume » est sans risque */
+  function mvLit(l) { return !!l.on && !l.assumed; }
+  function mvAny() { return !!(LUM && LUM.lights && LUM.lights.some(mvLit)); }
+  function mvWhy(t) { if (MV.why !== t) { MV.why = t; evLog("Lumières", t); } }   /* une seule ligne de journal par changement de raison */
+  /* repère l'instant où les lumières passent d'allumées à éteintes, d'où que vienne l'ordre */
+  function mvWatch() { var a = mvAny(); if (MV.was && !a) { MV.off = Date.now(); } MV.was = a; }
+  _si.call(window, mvWatch, 1000);
   function mvSeen() {
-    var now = Date.now(), gap = now - MV.last, W = xGet("mvW", 2) * 60000;
-    MV.last = now; MV.n++;
-    if (!MV.run || mvNight()) { return; }
-    if (gap >= W) { MV.hold = false; }
-    if (MV.busy || now - MV.chk < (MV.was ? 60000 : (MV.hold ? 60000 : 3000))) { return; }
+    var now = Date.now(), W = xGet("mvS", 10) * 1000;
+    MV.last = now; MV.n++; mvWatch();
+    if (!MV.run || mvNight() || MV.busy || now - MV.off < W) { return; }
+    if (now < MV.chk + (MV.was ? 30000 : 2000)) { return; }
     MV.busy = true; MV.chk = now;
     call("GET", "/api/lum", null, function (e, v) {
-      var L = !e && v && v.lights ? v.lights : [], left = L.length, bad = 0;
+      var L = !e && v && v.lights ? v.lights : [], left = L.length, bad = [], on = L.filter(mvLit);
       MV.busy = false;
-      if (!left) { return; }
-      if (L.some(function (l) { return l.on; })) { MV.was = true; return; }
-      if (MV.was && gap < W) { MV.hold = true; }   /* éteintes à l'instant, quelqu'un est encore là */
-      MV.was = false;
-      if (MV.hold || mvNight() || !mvOn()) { return; }
+      if (!left) { return mvWhy("mouvement vu, mais état des lumières illisible" + (e ? " (" + e.message + ")" : "")); }
+      if (on.length) { MV.was = true; return mvWhy("mouvement vu, déjà allumé : " + on.map(function (l) { return l.name; }).join(", ")); }
+      if (MV.was) { MV.was = false; MV.off = Date.now(); return; }
+      if (mvNight() || !mvOn()) { return; }
       MV.busy = true;
       L.forEach(function (l) { call("POST", "/api/lum", { id: l.id, on: true }, function (e1) {
-        if (e1) { bad++; } if (--left) { return; }
-        MV.busy = false; MV.was = bad < L.length; MV.chk = Date.now() + (MV.was ? 0 : 27000);
-        evLog("Lumières", MV.was ? "allumées par un mouvement" : "mouvement vu, mais allumage impossible"); try { loadLum(); } catch (x) { }
+        if (e1) { bad.push(l.name + " : " + e1.message); } if (--left) { return; }
+        MV.busy = false; MV.was = bad.length < L.length; MV.chk = Date.now() + (MV.was ? 0 : 20000); MV.why = "";
+        mvWhy(MV.was ? "allumées par un mouvement" + (bad.length ? ", sauf " + bad.join(" ; ") : "") : "mouvement vu, mais allumage impossible : " + bad.join(" ; ")); try { loadLum(); } catch (x) { }
       }); });
     });
   }
@@ -5166,7 +5171,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
         for (i = 0; i < SAY.length; i++) { h += H3(SAY[i][0]) + '<div class="xrow2 clw">' + SAY[i][1].map(function (q) { return bt("run", q, esc(q)); }).join("") + '</div>'; }
         h += H3("Ce que Claude peut faire seul") + rowX("wake", "Écouter « Claude »", "Dis « Claude… » sans toucher l'écran. Le son part chez Apple dès qu'une voix est détectée.", !!xGet("wake", 0)) + rowX("amb", "Ordres sans dire « Claude »", canAmb() ? "« Éteins la lumière », « clim à 21 », « mode cinéma », « mode nuit ». La phrase doit être exactement un ordre. La télé peut en déclencher." : "Demande l'IPA 5.6.", canAmb() ? !!xGet("clamb", 0) : "IPA 5.6") + rowX("nud", "Prévenir de lui-même", "Rendez-vous proche, pluie dans l'heure, batterie faible. De 7 h à 23 h.", !!xGet("clnud", 1)) + rowX("phone", "Ordres depuis l'iPhone", "Relève le dépôt privé toutes les 10 s. Le raccourci iPhone reste à créer.", !!xGet("clphone", 0));
         h += H3("Lumières automatiques") + rowX("mvl", "Allumer au mouvement", hasSys() ? (MV.err ? esc(MV.err) : "Lumières éteintes et mouvement devant la caméra : tout s'allume. Caméra coupée pendant Bonne nuit. Aucune image gardée ni envoyée.") : "Demande la nouvelle IPA.", hasSys() ? !!xGet("mvL", 1) : "IPA");
-        if (hasSys() && xGet("mvL", 1)) { h += rowX("mvw", "Après une extinction", "Attend ce temps sans mouvement avant de pouvoir rallumer. Sinon, éteindre serait impossible en restant dans la pièce.", xGet("mvW", 2) + " min") + rowX("mvt", "Essayer maintenant", "Lève l'attente : éteins les lumières, touche ici, puis bouge devant l'iPad.", "Essayer"); }
+        if (hasSys() && xGet("mvL", 1)) { h += rowX("mvw", "Pause après une extinction", "Après ce temps, le moindre mouvement rallume. Pour dormir ou rester dans le noir : Bonne nuit.", xGet("mvS", 10) < 60 ? xGet("mvS", 10) + " s" : xGet("mvS", 10) / 60 + " min"); }
         h += H3("Sa façon de répondre") + rowX("voice", "Réponses à voix haute", "Claude lit sa réponse.", !!xGet("clvoice", 0)) + rowX("model", "Modèle", "Haiku : rapide et économique. Sonnet : plus malin, plus cher.", xGet("clmodel", 0) ? "Sonnet" : "Haiku") + rowX("cal", "Calendrier iCloud", "Affiche les événements de l'iPad, et Claude peut en ajouter.", !!xGet("calnat", 0));
         h += H3("Ses données") + rowX("go:clrout", "Routines", ks.length ? esc(ks.map(function (q) { return R[q].nom; }).join(", ")) : "Aucune pour l'instant", String(ks.length)) + rowX("go:clmem", "Mémoire", "Ce que tu lui as demandé de retenir.", String(notes().length)) + rowX("go:cljour", "Journal vocal", "Tout ce que tu lui as dit, et ses réponses.", String(VL.length)) + rowX("dbg", "Diagnostic", "État des services, erreurs et codes.");
         h += H3("Essais des fonctions de l'iPad");
@@ -5201,7 +5206,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
       function t(key, def) { xSet(key, xGet(key, def) ? 0 : 1); }
       if (f && $("clNm")) { f.name = $("clNm").value; }
       if (a === "wake") { t("wake", 0); if (!xGet("wake", 0)) { xSet("clamb", 0); } wakeApply(); } else if (a === "amb") { if (!canAmb()) { return; } t("clamb", 0); if (xGet("clamb", 0)) { xSet("wake", 1); } wakeApply(); } else if (a === "nud") { t("clnud", 1); } else if (a === "phone") { t("clphone", 0); }
-      else if (a === "mvl") { if (!hasSys()) { return; } t("mvL", 1); mvSync(true); } else if (a === "mvw") { k = [1, 2, 5, 10]; xSet("mvW", k[(k.indexOf(xGet("mvW", 2)) + 1) % 4]); } else if (a === "mvt") { MV.hold = false; MV.was = false; MV.chk = 0; MV.last = Date.now(); mvSync(true); note("Prêt : bouge devant l'iPad.", true); } else if (a === "voice") { t("clvoice", 0); } else if (a === "model") { t("clmodel", 0); }
+      else if (a === "mvl") { if (!hasSys()) { return; } t("mvL", 1); mvSync(true); } else if (a === "mvw") { k = [10, 30, 60, 300]; xSet("mvS", k[(k.indexOf(xGet("mvS", 10)) + 1) % 4]); } else if (a === "voice") { t("clvoice", 0); } else if (a === "model") { t("clmodel", 0); }
       else if (a === "cal") { return calToggle(); } else if (a === "dbg") { return openDbg(); }
       else if (a.indexOf("go:") === 0) { FM = null; return xOpen(a.substr(3)); }
       else if (a === "run") { return runT(v); }
@@ -5649,6 +5654,7 @@ html .wxBg.nt .nf-flake, html .wxBg.nt .nf-drop { opacity: 0.7; }
   /* ---------------- Historique des mises à jour : une entrée de plus à chaque version (la plus récente en haut) ---------------- */
   var HIST = [
     ["30/12/2026", [
+      ["5.12", "Lumières au mouvement corrigées (test)", "L’allumage attendait 2 minutes sans mouvement et ne partait donc jamais si tu restais là. Maintenant, tout mouvement allume, 10 secondes après une extinction (réglable). Seule exception : Bonne nuit."],
       ["5.11", "Lumières au mouvement, icône Claude, mémoire remplie (test)", "Lumières éteintes et mouvement devant la caméra : tout s’allume. Caméra toujours active, sauf pendant Bonne nuit. Réglages dans Autre > Commandes. En haut, une icône ronde remplace le mot Claude ; contour vert quand le micro écoute. La Mémoire peut être complétée à distance."],
       ["5.10", "Images de tout le web (test)", "« Montre-moi… » cherche maintenant sur tout le web : film, personnage, moto, lieu. Chaque image est vérifiée avant affichage, le site d’origine est écrit dessous. Wikimedia ne sert plus que de secours."],
       ["5.9", "Photos vérifiées avant affichage (test)", "Claude regarde les photos trouvées et n’affiche que celles qui montrent le bon sujet ; sinon il le dit. Corrige le cavalier romain affiché pour « Iron Man »."],
