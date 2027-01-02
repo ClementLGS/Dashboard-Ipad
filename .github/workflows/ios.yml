@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
 
       - name: Tester l'import des réglages et le contrôle des mises à jour
         run: |
-          swiftc -o /tmp/imptest ios/TableauDeBord/Sources/SettingsImport.swift ios/TableauDeBord/Sources/Ota.swift ios/Tests/main.swift
+          swiftc -o /tmp/imptest ios/TableauDeBord/Sources/SettingsImport.swift ios/TableauDeBord/Sources/Ota.swift ios/TableauDeBord/Sources/WakeWord.swift ios/Tests/main.swift
           /tmp/imptest version.json index.html
 
       - name: Copier l'interface (index.html de la branche)

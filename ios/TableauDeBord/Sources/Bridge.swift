@@ -8,6 +8,9 @@ final class Bridge {
     private let defaults = UserDefaults.standard
     private let cfgKey = "tdb.cfg.v1"
     private let ble = BleLights()
+    private let speech = SpeechListener()
+    private let wake = WakeListener()
+    private let sys = SysServices()
     private lazy var session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.waitsForConnectivity = false
@@ -36,6 +39,12 @@ final class Bridge {
             self.pushState()
         }
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.pushState() }
+        sys.onSpeaking = { [weak self] on in if on { self?.wake.pause(); self?.speech.yieldToVoice() } else { self?.wake.resume() } }
+        sys.onEvent = { [weak self] type, text in
+            guard let self = self else { return }
+            let js = "window.__sys&&window.__sys(\(self.jsString(type)),\(self.jsString(text)))"
+            DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
+        }
         prepareDocumentsFolder()
         importSettings()
     }
@@ -148,6 +157,7 @@ final class Bridge {
         tysecret=
         tydevice=
         tycode=
+        clekey=
         """
         try? sample.write(to: dir.appendingPathComponent("exemple-reglages.txt"), atomically: true, encoding: .utf8)
     }
@@ -181,6 +191,13 @@ final class Bridge {
               let data = try? JSONSerialization.data(withJSONObject: obj),
               let s = String(data: data, encoding: .utf8) else { return "{}" }
         return s
+    }
+
+    /// Texte quelconque -> littéral JavaScript sûr.
+    private func jsString(_ s: String) -> String {
+        guard let data = try? JSONSerialization.data(withJSONObject: [s]),
+              let a = String(data: data, encoding: .utf8) else { return "\"\"" }
+        return String(a.dropFirst().dropLast())
     }
 
     /// Code JavaScript injecté au démarrage de la page : le pont window.Native avec l'état initial.
@@ -236,6 +253,34 @@ final class Bridge {
             applyBrightness(sleeping)
         case "reloadUi":
             DispatchQueue.main.async { reloadPage() }
+        case "listen":
+            wake.pause()
+            speech.start { [weak self] type, text in
+                guard let self = self else { return }
+                if type == "err" { self.wake.resume() }   // sinon l'écoute de « Claude » reprend à la fermeture (listenStop)
+                let js = "window.__speech&&window.__speech(\(self.jsString(type)),\(self.jsString(text)))"
+                DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+        case "listenStop":
+            speech.cancel { [weak self] in self?.wake.resume() }
+        case "wakeStart":
+            let orders = (a.first as? NSNumber)?.boolValue ?? false
+            let hints = a.count > 1 ? (a[1] as? [String]) ?? [] : []
+            wake.start(orders: orders, hints: hints) { [weak self] type, text in
+                guard let self = self else { return }
+                let js = "window.__wake&&window.__wake(\(self.jsString(type)),\(self.jsString(text)))"
+                DispatchQueue.main.async { self.webView?.evaluateJavaScript(js, completionHandler: nil) }
+            }
+        case "wakeStop":
+            wake.stop()
+        case "sys":
+            guard a.count >= 3 else { return }
+            let id = int(a[0])
+            let args = (str(a[2]).data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) }) as? [String: Any]
+            sys.call(str(a[1]), args ?? [:]) { [weak self] value, err in
+                guard let self = self else { return }
+                self.deliver(id: id, status: err == nil ? 200 : 0, body: self.jsonString(value ?? [String: Any]()), error: err ?? "")
+            }
         case "otaClear":
             Ota.clear()
         default:
